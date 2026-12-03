@@ -1,3 +1,8 @@
+/* ==================================================
+   1. MAIN CONTENT
+   Centers regular pages and adds space around them.
+   ================================================== */
+
 main {
   width: min(1100px, 100%);
   margin: 0 auto;
@@ -15,48 +20,365 @@ main p {
   color: #6c757d;
   font-size: 1.125rem;
 }
-.site-header {
-  background-color: #f8f9fa;
-  border-bottom: 1px solid #dee2e6;
+
+/* The Home page fills the screen width.
+   Each section uses its own Bootstrap container. */
+
+main.home-layout {
+  width: 100%;
+  margin: 0;
+  padding: 0;
 }
 
-.navbar {
-  width: min(1100px, 100%);
-  margin: 0 auto;
-  padding: 20px 24px;
+
+/* ==================================================
+   2. KEYBOARD NAVIGATION
+   Shows which navigation link or button has focus.
+   ================================================== */
+
+.navbar a:focus-visible,
+.navbar button:focus-visible {
+  outline: 3px solid #06202b !important;
+  outline-offset: 4px;
+}
+
+
+/* ==================================================
+   3. HERO BUTTONS
+   Centers the two buttons over the banner video.
+   ================================================== */
+
+.hero-actions {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 16px;
 }
 
-.navbar-brand {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #212529;
-  text-decoration: none;
+.hero-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 48px;
+  padding: 12px 28px;
+  text-align: center;
 }
 
-.navbar-menu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.navbar-menu a {
-  color: #212529;
-  text-decoration: none;
-}
-
-.navbar-menu a:hover,
-.navbar-menu a.active {
-  color: #0d6efd;
-}
-
-.navbar-menu a:focus-visible {
-  outline: 2px solid #0d6efd;
+.hero-actions .btn:focus-visible {
+  outline: 3px solid #ffffff !important;
   outline-offset: 4px;
+}
+
+
+/* ==================================================
+   4. SKILLS SECTION
+   Aligns both edges of the skill descriptions.
+   ================================================== */
+
+section[aria-labelledby="home-skills-title"] .card-text {
+  text-align: justify;
+}
+
+
+/* ==================================================
+   5. ABOUT SECTION
+   Places an icon beside each title.
+   Makes paragraphs slightly smaller and justified.
+   ================================================== */
+
+#about-freelancer .home-about-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+#about-freelancer .home-about-icon {
+  flex-shrink: 0;
+  color: #06202b;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+#about-freelancer p {
+  text-align: justify;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+
+/* ==================================================
+   6. ABOUT BUTTONS
+   Gives More About Me and View My Resumes equal space.
+   ================================================== */
+
+.about-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.about-actions .about-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 14px 16px;
+  border: 2px solid #06202b;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.about-actions .about-button i {
+  flex-shrink: 0;
+  font-size: 1.2rem;
+}
+
+/* Filled button */
+
+.about-actions .about-button-primary {
+  background-color: #06202b;
+  color: #ffffff;
+}
+
+.about-actions .about-button-primary:hover {
+  background-color: #123e4c;
+  color: #ffffff;
+}
+
+/* Outlined button */
+
+.about-actions .about-button-outline {
+  background-color: transparent;
+  color: #06202b;
+}
+
+.about-actions .about-button-outline:hover {
+  background-color: #06202b;
+  color: #ffffff;
+}
+
+.about-actions .about-button:focus-visible {
+  outline: 3px solid #6ba9a9 !important;
+  outline-offset: 4px;
+}
+
+
+/* ==================================================
+   7. CONTACT CARD
+   Displays a rounded card with a soft teal background.
+   Keeps the text and contact button side by side.
+   ================================================== */
+
+.home-contact {
+  padding: 32px 0;
+  background-color: #ffffff;
+}
+
+.home-contact-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px;
+  border: 1px solid #dce8e8;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #edf6f5, #f8fafb);
+}
+
+.home-contact .home-contact-card h2 {
+  margin: 0 0 8px;
+  color: #06202b;
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.home-contact .home-contact-card p {
+  margin: 0;
+  color: #52656c;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Contact button and arrow icon */
+
+.home-contact .home-contact-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 2px solid #06202b;
+  border-radius: 12px;
+  background-color: #06202b;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.home-contact .home-contact-button:hover {
+  background-color: #123e4c;
+  color: #ffffff;
+}
+
+.home-contact .home-contact-button:focus-visible {
+  outline: 3px solid #6ba9a9 !important;
+  outline-offset: 4px;
+}
+
+
+/* ==================================================
+   8. FOOTER
+   Creates a compact row:
+   brand on the left, copyright in the middle,
+   and social icons on the right.
+   ================================================== */
+
+.portfolio-footer {
+  padding: 20px 0;
+  border-top: 1px solid #e3e8ea;
+  background-color: #f9f9f9;
+}
+
+.portfolio-footer > .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.portfolio-footer .footer-brand {
+  flex-shrink: 0;
+  color: #06202b;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.portfolio-footer .footer-copyright {
+  order: 1;
+  margin: 0;
+  color: #626b70;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* Circular GitHub and contact links */
+
+.portfolio-footer .footer-socials {
+  order: 2;
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  margin: 0;
+}
+
+.portfolio-footer .footer-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #d5dfe2;
+  border-radius: 50%;
+  background-color: transparent;
+  color: #06202b;
+  font-size: 1.1rem;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.portfolio-footer .footer-socials a:hover {
+  background-color: #06202b;
+  color: #ffffff;
+}
+
+.portfolio-footer a:focus-visible {
+  outline: 3px solid #6ba9a9 !important;
+  outline-offset: 4px;
+}
+
+
+/* ==================================================
+   9. TABLET AND MOBILE
+   These rules apply when the screen is narrower.
+   ================================================== */
+
+@media (max-width: 767px) {
+  /* Stack hero buttons with matching widths. */
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    max-width: 300px;
+    font-size: 1rem;
+  }
+
+  /* Place the contact button below its text. */
+
+  .home-contact-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .home-contact .home-contact-button {
+    width: 100%;
+  }
+
+  /* Allow the footer to wrap on medium screens. */
+
+  .portfolio-footer > .container {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 575px) {
+  /* Reduce spacing around regular page content. */
+
+  main {
+    padding: 32px 20px;
+  }
+
+  /* Stack the two About buttons. */
+
+  .about-actions {
+    grid-template-columns: 1fr;
+  }
+
+  /* Stack and center the footer content.
+     Copyright appears below the icons. */
+
+  .portfolio-footer > .container {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .portfolio-footer .footer-socials {
+    order: 0;
+  }
 }
