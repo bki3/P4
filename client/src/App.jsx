@@ -16,7 +16,13 @@ function App() {
     <>
       <Navbar />
 
-      <main className={pathname === '/' ? 'home-layout' : 'page-layout'}>
+      <main
+        className={
+          pathname === '/' || pathname === '/skills'
+            ? 'home-layout'
+            : 'page-layout'
+        }
+      >
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -36,7 +42,7 @@ function App() {
           />
         </Routes>
       </main>
-      
+
       <Footer />
     </>
   )
