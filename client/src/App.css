@@ -1301,3 +1301,495 @@ main .page-banner h1,
     transform: none;
   }
 }
+/* ==================================================
+   SERVICES PAGE
+   Light cards matching the portfolio's navy and teal
+   colors. Bootstrap controls the responsive columns.
+   ================================================== */
+
+.services-page .services-section,
+.services-page .services-resumes {
+  padding: 56px 0;
+}
+
+.services-page .services-section {
+  background-color: #ffffff;
+}
+
+.services-page .services-resumes {
+  scroll-margin-top: 100px;
+  background-color: #f9f9f9;
+}
+
+/* Shared introduction for Services and Resumes. */
+.services-page .services-section-heading {
+  max-width: 680px;
+  margin: 0 auto 36px;
+  text-align: center;
+}
+
+.services-page .services-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #386b6b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.services-page .services-section-heading h2 {
+  margin: 0 0 12px;
+  color: #06202b;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.services-page .services-section-heading p {
+  margin: 0;
+  color: #52656c;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+/* Equal-height service and resume cards. */
+.services-page .service-card,
+.services-page .resume-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+  padding: 28px;
+  border: 1px solid #dce6e8;
+  border-radius: 18px;
+  background-color: #ffffff;
+  box-shadow: 0 5px 18px rgba(6, 32, 43, 0.04);
+}
+
+/* Decorative icon beside each area of expertise. */
+.services-page .services-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background-color: #eaf4f3;
+  color: #245656;
+  font-size: 1.4rem;
+}
+
+.services-page .service-card h3,
+.services-page .resume-card h3 {
+  margin: 0 0 12px;
+  color: #06202b;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.services-page .service-card p,
+.services-page .resume-card p {
+  margin: 0;
+  color: #52656c;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+/* Push resume actions to the bottom of each card. */
+.services-page .resume-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.services-page .resume-actions a {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #06202b;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.services-page .resume-view-button {
+  background-color: #06202b;
+  color: #ffffff;
+}
+
+.services-page .resume-view-button:hover {
+  background-color: #123e4c;
+  color: #ffffff;
+}
+
+.services-page .resume-download-button {
+  background-color: transparent;
+  color: #06202b;
+}
+
+.services-page .resume-download-button:hover {
+  background-color: #edf6f5;
+  color: #06202b;
+}
+
+/* Informative label while a resume PDF is unavailable. */
+.services-page .resume-availability {
+  display: inline-block;
+  margin-top: auto;
+  padding-top: 24px;
+  color: #52656c;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.services-page .resume-actions a:focus-visible {
+  outline: 3px solid #386b6b !important;
+  outline-offset: 4px;
+}
+
+@media (max-width: 575px) {
+  .services-page .services-section,
+  .services-page .services-resumes {
+    padding: 40px 0;
+  }
+
+  .services-page .service-card,
+  .services-page .resume-card {
+    padding: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services-page .resume-actions a {
+    transition: none;
+  }
+}
+/* ==================================================
+   CONTACT PAGE
+   Contact information on the left and a message form
+   on the right. Columns stack on smaller screens.
+   ================================================== */
+
+.contact-page .contact-section {
+  padding: 64px 0;
+  background-color: #f9f9f9;
+}
+
+.contact-page .contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: 48px;
+}
+
+.contact-page .contact-grid > * {
+  min-width: 0;
+}
+
+/* Introduction and contact details. */
+.contact-page .contact-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #386b6b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.contact-page .contact-information h2 {
+  margin: 0 0 18px;
+  color: #06202b;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.contact-page .contact-introduction {
+  margin: 0 0 28px;
+  color: #52656c;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+/* Email card with a decorative icon and direct link. */
+.contact-page .contact-email-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #dce6e8;
+  border-radius: 16px;
+  background-color: #ffffff;
+  color: #06202b;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+
+.contact-page .contact-email-card:hover {
+  border-color: #6ba9a9;
+  color: #06202b;
+}
+
+.contact-page .contact-email-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background-color: #eaf4f3;
+  color: #245656;
+  font-size: 1.3rem;
+}
+
+.contact-page .contact-email-details {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.contact-page .contact-email-label {
+  color: #52656c;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+/* Social links wrap when space is limited. */
+.contact-page .contact-social-title {
+  margin: 28px 0 14px;
+  color: #06202b;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.contact-page .contact-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-page .contact-social-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #dce6e8;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #06202b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.contact-page .contact-social-links a:hover {
+  background-color: #eaf4f3;
+  color: #06202b;
+}
+
+/* White form panel. */
+.contact-page .contact-form-card {
+  padding: 32px;
+  border: 1px solid #dce6e8;
+  border-radius: 20px;
+  background-color: #ffffff;
+  box-shadow: 0 6px 24px rgba(6, 32, 43, 0.04);
+}
+
+.contact-page .contact-form-card h2 {
+  margin: 0 0 12px;
+  color: #06202b;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.contact-page .contact-form-note {
+  margin: 0 0 24px;
+  color: #52656c;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.contact-page .contact-form {
+  display: grid;
+  gap: 20px;
+}
+
+/* Name and email appear beside each other on desktop. */
+.contact-page .contact-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.contact-page .contact-field {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.contact-page .contact-field label {
+  margin: 0;
+  color: #06202b;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Readable input text and comfortable touch targets. */
+.contact-page .contact-field input,
+.contact-page .contact-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #cbd8dc;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #06202b;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.contact-page .contact-field input {
+  min-height: 48px;
+}
+
+.contact-page .contact-field textarea {
+  min-height: 160px;
+  resize: vertical;
+}
+
+/* Keep input focus visible for mouse and keyboard users. */
+.contact-page .contact-field input:focus,
+.contact-page .contact-field textarea:focus {
+  border-color: #386b6b;
+  outline: 2px solid #386b6b !important;
+  outline-offset: 2px;
+}
+
+/* Opens the visitor's email application. */
+.contact-page .contact-submit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  gap: 14px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border: 2px solid #06202b;
+  border-radius: 10px;
+  background-color: #06202b;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.contact-page .contact-submit-button:hover {
+  background-color: #123e4c;
+}
+
+.contact-page a:focus-visible,
+.contact-page .contact-submit-button:focus-visible {
+  outline: 3px solid #386b6b !important;
+  outline-offset: 4px;
+}
+
+/* Stack the information and form on tablets and phones. */
+@media (max-width: 991px) {
+  .contact-page .contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+@media (max-width: 575px) {
+  .contact-page .contact-section {
+    padding: 40px 0;
+  }
+
+  .contact-page .contact-form-card {
+    padding: 22px;
+  }
+
+  .contact-page .contact-form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .contact-page .contact-submit-button {
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-page .contact-email-card,
+  .contact-page .contact-social-links a,
+  .contact-page .contact-submit-button {
+    transition: none;
+  }
+}
+/* ==================================================
+   SHARED BUTTON INTERACTION COLORS
+   Apply teal on hover and while pressing a button.
+   Navy text stays readable against the teal background.
+   Existing button sizes and shapes remain unchanged.
+   ================================================== */
+
+:root {
+  --button-interaction-background: #6ba9a9;
+  --button-interaction-text: #06202b;
+}
+
+/* Include Bootstrap buttons and our custom buttons.
+   Disabled controls keep their existing appearance. */
+:is(
+  .btn,
+  .about-button,
+  .home-contact-button,
+  .page-banner-button,
+  .about-banner-button,
+  .skills-resume-button,
+  .project-card-button,
+  .resume-view-button,
+  .resume-download-button,
+  .contact-submit-button,
+  .contact-social-links a,
+  .footer-socials a
+):not(:disabled):not(.disabled):not([aria-disabled="true"]):is(
+  :hover,
+  :active
+) {
+  background-color: var(--button-interaction-background) !important;
+  border-color: var(--button-interaction-background) !important;
+  color: var(--button-interaction-text) !important;
+}
