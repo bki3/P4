@@ -18,7 +18,7 @@ function App() {
 
       <main
         className={
-          pathname === '/' || pathname === '/skills'
+          ['/', '/skills', '/about', '/projects'].includes(pathname)
             ? 'home-layout'
             : 'page-layout'
         }

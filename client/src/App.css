@@ -1,7 +1,38 @@
 /* ==================================================
+   CONTENTS
+   1. Main page layout
+   2. Keyboard navigation
+   3. Home hero buttons
+   4. Home skills and About content
+   5. Home About buttons
+   6. Shared contact card
+   7. Shared footer
+   8. Inner-page banners
+   9. Skills education section
+   10. Technical skills introduction
+   11. Individual skill progress bars
+   12. About page layout
+   13. About typography
+   14. Professor cards
+   15. School cards
+   16. Experience timeline
+   17. Company logo cards
+   18. Projects gallery
+   19. Tablet layout
+   20. Small-screen layout
+   21. Phone layout
+   22. Reduced motion
+
+   Bootstrap provides containers, rows, and columns.
+   portfolio.css supplies the original site styles.
+   This file customizes the React pages.
+   ================================================== */
+
+
+/* ==================================================
    1. MAIN PAGE LAYOUT
-   Regular pages have a centered content area.
-   Home and Skills use home-layout for full-width sections.
+   Regular pages have centered content.
+   Pages using home-layout have full-width sections.
    ================================================== */
 
 main {
@@ -22,6 +53,7 @@ main p {
   font-size: 1.125rem;
 }
 
+/* App.jsx assigns this class to full-width pages. */
 main.home-layout {
   width: 100%;
   margin: 0;
@@ -30,9 +62,9 @@ main.home-layout {
 
 
 /* ==================================================
-   2. KEYBOARD FOCUS
-   Visible outlines help visitors navigate using Tab.
-   !important overrides the original portfolio outline reset.
+   2. KEYBOARD NAVIGATION
+   Keep focus visible when visitors press Tab.
+   !important overrides the original outline reset.
    ================================================== */
 
 .navbar a:focus-visible,
@@ -44,13 +76,14 @@ main.home-layout {
 
 /* ==================================================
    3. HOME HERO BUTTONS
-   Centers the project and contact buttons over the video.
+   Buttons sit beside one another on larger screens.
+   Mobile stacking is defined in section 20.
    ================================================== */
 
 .hero-actions {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 16px;
 }
 
@@ -71,19 +104,13 @@ main.home-layout {
 
 
 /* ==================================================
-   4. HOME SKILLS
-   Justifies the descriptions in the three Home skill cards.
+   4. HOME SKILLS AND ABOUT CONTENT
+   Justified text and icons beside About headings.
    ================================================== */
 
 section[aria-labelledby="home-skills-title"] .card-text {
   text-align: justify;
 }
-
-
-/* ==================================================
-   5. HOME ABOUT CONTENT
-   Aligns icons beside titles and styles the paragraphs.
-   ================================================== */
 
 #about-freelancer .home-about-heading {
   display: flex;
@@ -103,15 +130,15 @@ section[aria-labelledby="home-skills-title"] .card-text {
 }
 
 #about-freelancer p {
-  text-align: justify;
   font-size: 0.95rem;
   line-height: 1.7;
+  text-align: justify;
 }
 
 
 /* ==================================================
-   6. HOME ABOUT BUTTONS
-   Two equal columns for More About Me and View My Resumes.
+   5. HOME ABOUT BUTTONS
+   Equal-width buttons for About Me and Resumes.
    ================================================== */
 
 .about-actions {
@@ -144,7 +171,6 @@ section[aria-labelledby="home-skills-title"] .card-text {
   font-size: 1.2rem;
 }
 
-/* Filled button. */
 .about-actions .about-button-primary {
   background-color: #06202b;
   color: #ffffff;
@@ -155,7 +181,6 @@ section[aria-labelledby="home-skills-title"] .card-text {
   color: #ffffff;
 }
 
-/* Outlined button. */
 .about-actions .about-button-outline {
   background-color: transparent;
   color: #06202b;
@@ -173,8 +198,8 @@ section[aria-labelledby="home-skills-title"] .card-text {
 
 
 /* ==================================================
-   7. SHARED CONTACT CARD
-   Used by HomeContact.jsx on Home and Skills.
+   6. SHARED CONTACT CARD
+   Used by HomeContact.jsx on multiple pages.
    ================================================== */
 
 .home-contact {
@@ -193,7 +218,6 @@ section[aria-labelledby="home-skills-title"] .card-text {
   background: linear-gradient(120deg, #edf6f5, #f8fafb);
 }
 
-/* Allows the text column to shrink inside the flex layout. */
 .home-contact-card > div {
   min-width: 0;
 }
@@ -217,8 +241,8 @@ section[aria-labelledby="home-skills-title"] .card-text {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
   flex-shrink: 0;
+  gap: 14px;
   min-height: 48px;
   padding: 12px 24px;
   border: 2px solid #06202b;
@@ -243,9 +267,9 @@ section[aria-labelledby="home-skills-title"] .card-text {
 
 
 /* ==================================================
-   8. SHARED FOOTER
-   Compact desktop row with branding, copyright,
-   and GitHub, contact, LinkedIn, and X links.
+   7. SHARED FOOTER
+   Compact brand, copyright, and social links.
+   Link destinations are defined in Footer.jsx.
    ================================================== */
 
 .portfolio-footer {
@@ -277,11 +301,10 @@ section[aria-labelledby="home-skills-title"] .card-text {
   text-align: center;
 }
 
-/* Circular social links with comfortable tap targets. */
 .portfolio-footer .footer-socials {
-  order: 2;
   display: flex;
   flex-shrink: 0;
+  order: 2;
   gap: 8px;
   margin: 0;
 }
@@ -313,55 +336,91 @@ section[aria-labelledby="home-skills-title"] .card-text {
 
 
 /* ==================================================
-   9. SKILLS PAGE BANNER
-   Displays the original banner image with a dark overlay.
-   The image lives in client/public/image.
+   8. INNER-PAGE BANNERS
+   PageBanner.jsx supplies its image and overlay inline.
+
+   About and older Skills banner selectors remain
+   supported while those components use their own markup.
    ================================================== */
 
+.page-banner,
+.about-page .about-banner,
 .skills-page .skills-banner {
   display: flex;
   align-items: center;
-  min-height: 100svh;
+  min-height: 340px;
   padding: 64px 0;
-  background:
-    linear-gradient(
-      rgba(6, 32, 43, 0.45),
-      rgba(6, 32, 43, 0.8)
-    ),
-    url('/image/Skill_banner.jpg') center / cover no-repeat;
+  background-color: #06202b;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
+/* Background for the existing About banner. */
+.about-page .about-banner {
+  background-image:
+    linear-gradient(
+      rgba(6, 32, 43, 0.55),
+      rgba(6, 32, 43, 0.85)
+    ),
+    url('/image/about-banner.jpg');
+}
+
+/* Compatibility with the older Skills banner markup. */
+.skills-page .skills-banner {
+  background-image:
+    linear-gradient(
+      rgba(6, 32, 43, 0.55),
+      rgba(6, 32, 43, 0.85)
+    ),
+    url('/image/Skill_banner.jpg');
+}
+
+main .page-banner h1,
+.about-page .about-banner h1,
 .skills-page .skills-banner h1 {
-  max-width: 800px;
-  margin: 0 auto 28px;
+  max-width: 850px;
+  margin: 0 0 24px;
   color: #ffffff;
-  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 700;
   line-height: 1.2;
 }
 
-/* Resume button links to /services#resumes. */
+.skills-page .skills-banner h1 {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/* Outlined banner navigation buttons. */
+.page-banner .page-banner-button,
+.about-page .about-banner-button,
 .skills-page .skills-resume-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 48px;
-  padding: 14px 24px;
+  padding: 12px 22px;
   border: 2px solid #ffffff;
   border-radius: 10px;
-  background-color: #06202b;
+  background-color: transparent;
   color: #ffffff;
   font-weight: 600;
+  text-align: center;
   text-decoration: none;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, color 0.2s;
 }
 
+.page-banner .page-banner-button:hover,
+.about-page .about-banner-button:hover,
 .skills-page .skills-resume-button:hover {
-  background-color: #123e4c;
-  color: #ffffff;
+  background-color: #ffffff;
+  color: #06202b;
 }
 
+.page-banner .page-banner-button:focus-visible,
+.about-page .about-banner-button:focus-visible,
 .skills-page .skills-resume-button:focus-visible {
   outline: 3px solid #ffffff !important;
   outline-offset: 4px;
@@ -369,9 +428,8 @@ section[aria-labelledby="home-skills-title"] .card-text {
 
 
 /* ==================================================
-   10. EDUCATION SECTION
-   Bootstrap handles the responsive card columns.
-   These rules control spacing, headings, and descriptions.
+   9. SKILLS EDUCATION SECTION
+   Bootstrap controls the education card columns.
    ================================================== */
 
 .skills-page .skills-education {
@@ -381,8 +439,10 @@ section[aria-labelledby="home-skills-title"] .card-text {
 
 .skills-page .skills-education h2 {
   margin: 0 0 36px;
+  color: #06202b;
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 700;
+  line-height: 1.3;
   text-align: center;
   text-transform: uppercase;
 }
@@ -397,8 +457,8 @@ section[aria-labelledby="home-skills-title"] .card-text {
 
 
 /* ==================================================
-   11. TECHNICAL SKILLS INTRODUCTION
-   Centers the heading and the self-assessment note.
+   10. TECHNICAL SKILLS INTRODUCTION
+   Heading and explanation above the six groups.
    ================================================== */
 
 .skills-page .skills-details {
@@ -426,6 +486,7 @@ section[aria-labelledby="home-skills-title"] .card-text {
   color: #06202b;
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 700;
+  line-height: 1.3;
   text-transform: none;
 }
 
@@ -443,9 +504,9 @@ section[aria-labelledby="home-skills-title"] .card-text {
 
 
 /* ==================================================
-   12. SKILL GROUP CARDS
-   Each card contains an icon, group title,
-   and a separate progress bar for every technology.
+   11. INDIVIDUAL SKILL PROGRESS BARS
+   React sets each fill width from the skill percentage.
+   These bars describe confidence, not downloads.
    ================================================== */
 
 .skills-page .skill-meter-card {
@@ -457,7 +518,6 @@ section[aria-labelledby="home-skills-title"] .card-text {
   box-shadow: 0 5px 16px rgba(6, 32, 43, 0.06);
 }
 
-/* Align the icon and title horizontally. */
 .skills-page .skill-meter-header {
   display: flex;
   align-items: center;
@@ -487,7 +547,6 @@ section[aria-labelledby="home-skills-title"] .card-text {
   line-height: 1.4;
 }
 
-/* Remove list bullets and space technology rows evenly. */
 .skills-page .skill-meter-list {
   display: grid;
   gap: 22px;
@@ -496,7 +555,6 @@ section[aria-labelledby="home-skills-title"] .card-text {
   list-style: none;
 }
 
-/* Technology name on the left; percentage on the right. */
 .skills-page .skill-meter-label {
   display: flex;
   align-items: baseline;
@@ -518,7 +576,6 @@ section[aria-labelledby="home-skills-title"] .card-text {
   flex-shrink: 0;
 }
 
-/* Pale track represents the full 100% range. */
 .skills-page .skill-meter-track {
   height: 10px;
   overflow: hidden;
@@ -526,7 +583,6 @@ section[aria-labelledby="home-skills-title"] .card-text {
   background-color: #e3eaed;
 }
 
-/* React sets the width from each technology's value. */
 .skills-page .skill-meter-fill {
   height: 100%;
   border-radius: inherit;
@@ -535,13 +591,534 @@ section[aria-labelledby="home-skills-title"] .card-text {
 
 
 /* ==================================================
-   13. TABLET AND MOBILE
-   Adjusts spacing and stacks buttons on smaller screens.
-   Bootstrap controls the skill card column count.
+   12. ABOUT PAGE LAYOUT
+   Desktop: story, schools, and experience on the left;
+   professor cards in the right sidebar.
+   ================================================== */
+
+.about-page .about-content {
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+.about-page .about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-areas:
+    "story professors"
+    "education professors"
+    "experience professors";
+  align-items: start;
+  gap: 40px 32px;
+}
+
+.about-page .about-grid > * {
+  min-width: 0;
+}
+
+.about-page .about-story {
+  grid-area: story;
+}
+
+.about-page .about-professors {
+  grid-area: professors;
+}
+
+.about-page .about-education {
+  grid-area: education;
+}
+
+.about-page .about-experience {
+  grid-area: experience;
+}
+
+
+/* ==================================================
+   13. ABOUT TYPOGRAPHY
+   Shared headings, paragraphs, links, and dates.
+   ================================================== */
+
+.about-page .about-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #386b6b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.about-page .about-content h2 {
+  margin: 0 0 22px;
+  color: #06202b;
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.about-page .about-content h3 {
+  margin: 0 0 6px;
+  color: #06202b;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.about-page .about-content p {
+  margin: 0 0 14px;
+  color: #52656c;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.about-page .about-story p {
+  text-align: justify;
+}
+
+.about-page .about-content .about-date {
+  margin-top: 6px;
+  color: #386b6b;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.about-page .about-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #245656;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.about-page .about-content a:focus-visible {
+  outline: 3px solid #6ba9a9 !important;
+  outline-offset: 4px;
+}
+
+
+/* ==================================================
+   14. PROFESSOR CARDS
+   Fixed-size portraits remain close to their text.
+   Missing portraits use the placeholder icon.
+   ================================================== */
+
+.about-page .about-professors h2 {
+  font-size: 1.3rem;
+}
+
+.about-page .about-professor-list,
+.about-page .about-school-list {
+  display: grid;
+  gap: 16px;
+}
+
+.about-page .about-professor-card {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #dce6e8;
+  border-radius: 16px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 14px rgba(6, 32, 43, 0.04);
+}
+
+.about-page .about-professor-card > div {
+  min-width: 0;
+  margin: 0;
+}
+
+.about-page .about-professor-photo,
+.about-page .about-professor-placeholder {
+  width: 88px;
+  height: 88px;
+  max-width: none;
+  margin: 0;
+  border-radius: 14px;
+}
+
+.about-page .about-professor-photo {
+  display: block;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.about-page .about-professor-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #eaf4f3;
+  color: #386b6b;
+  font-size: 1.8rem;
+}
+
+.about-page .about-professor-card p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+
+/* ==================================================
+   15. SCHOOL CARDS
+   School photograph beside degree information.
+   Cover fills the image area without stretching.
+   ================================================== */
+
+.about-page .about-school-card {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid #dce6e8;
+  border-radius: 16px;
+  background-color: #ffffff;
+}
+
+.about-page .about-school-photo,
+.about-page .about-school-placeholder {
+  width: 140px;
+  height: 110px;
+  max-width: none;
+  margin: 0;
+  border-radius: 12px;
+}
+
+.about-page .about-school-photo {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+
+.about-page .about-school-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #eaf4f3;
+  color: #386b6b;
+  font-size: 2rem;
+}
+
+.about-page .about-school-info {
+  min-width: 0;
+  margin: 0;
+}
+
+.about-page .about-school-info p {
+  margin-bottom: 4px;
+  font-size: 0.9rem;
+}
+
+
+/* ==================================================
+   16. EXPERIENCE TIMELINE
+   Teal line and circular markers connect the jobs.
+   ================================================== */
+
+.about-page .about-timeline {
+  margin: 0 0 0 10px;
+  padding: 0;
+  border-left: 2px solid #6ba9a9;
+  list-style: none;
+}
+
+.about-page .about-timeline > li {
+  position: relative;
+  padding: 0 0 20px 24px;
+}
+
+.about-page .about-timeline > li:last-child {
+  padding-bottom: 0;
+}
+
+.about-page .about-timeline > li::before {
+  content: '';
+  position: absolute;
+  top: 50px;
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #386b6b;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+
+/* ==================================================
+   17. COMPANY LOGO CARDS
+   Logo, vertical divider, company name, and position.
+   Contain keeps the entire company logo visible.
+   ================================================== */
+
+.about-page .about-experience-card {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 22px;
+  border: 1px solid #dce6e8;
+  border-radius: 16px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 14px rgba(6, 32, 43, 0.04);
+}
+
+.about-page .about-company-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding-right: 24px;
+  border-right: 1px solid #ccdddd;
+}
+
+.about-page .about-company-logo img {
+  display: block;
+  width: 100%;
+  height: 60px;
+  object-fit: contain;
+}
+
+.about-page .about-company-logo i {
+  color: #386b6b;
+  font-size: 2rem;
+}
+
+.about-page .about-experience-info {
+  min-width: 0;
+}
+
+.about-page .about-experience-info h3 {
+  margin-bottom: 6px;
+}
+
+.about-page .about-experience-info .about-role {
+  margin: 0;
+  color: #52656c;
+  font-weight: 400;
+}
+
+.about-page .about-experience-info p:last-child {
+  margin-bottom: 0;
+}
+
+
+/* ==================================================
+   18. PROJECTS GALLERY
+   White cards with rounded previews and teal accents.
+
+   React renders one card for each project record.
+   CSS controls appearance; the future CMS and API
+   will control project content and publication.
+   ================================================== */
+
+.projects-page .projects-gallery {
+  padding: 64px 0;
+  background-color: #f9f9f9;
+}
+
+/* Centered introduction above the project grid. */
+.projects-page .projects-gallery-heading {
+  max-width: 640px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+
+.projects-page .projects-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #386e6e;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.projects-page .projects-gallery-heading h2 {
+  margin: 0 0 12px;
+  color: #06202b;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.projects-page .projects-gallery-heading p {
+  margin: 0;
+  color: #52656c;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+/* Equal-height cards inside Bootstrap columns. */
+.projects-page .project-preview-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #dce5e7;
+  border-radius: 22px;
+  background-color: #ffffff;
+  box-shadow: 0 6px 20px rgba(6, 32, 43, 0.05);
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.projects-page .project-preview-card:hover,
+.projects-page .project-preview-card:focus-within {
+  transform: translateY(-4px);
+  border-color: #6ba9a9;
+  box-shadow: 0 12px 28px rgba(6, 32, 43, 0.1);
+}
+
+/* Consistent preview proportions for different images. */
+.projects-page .project-preview-image {
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background-color: #edf4f4;
+}
+
+.projects-page .project-preview-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Flexible content keeps bottom links aligned. */
+.projects-page .project-preview-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 20px 4px 4px;
+}
+
+.projects-page .project-preview-category {
+  margin-bottom: 10px;
+  color: #386e6e;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.projects-page .project-preview-content h3 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.projects-page .project-preview-content h3 a {
+  color: #06202b;
+  text-decoration: none;
+}
+
+.projects-page .project-preview-content h3 a:hover {
+  color: #386e6e;
+}
+
+.projects-page .project-preview-content p {
+  margin: 0 0 24px;
+  color: #52656c;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Optional technology labels for future project content. */
+.projects-page .project-preview-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.projects-page .project-preview-tags li {
+  padding: 5px 10px;
+  border: 1px solid #dce8e8;
+  border-radius: 999px;
+  background-color: #edf6f5;
+  color: #245656;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Full-width action row at the bottom of the card. */
+.projects-page .project-preview-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #e3ebed;
+  color: #386e6e;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.projects-page .project-preview-link:hover {
+  color: #06202b;
+}
+
+.projects-page .project-preview-link i {
+  flex-shrink: 0;
+}
+
+.projects-page .project-preview-card a:focus-visible {
+  outline: 3px solid #386e6e !important;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+
+/* ==================================================
+   19. TABLET LAYOUT
+   Move the professor sidebar into the content flow.
+   Bootstrap handles Skills and Projects grid columns.
+   ================================================== */
+
+@media (max-width: 991px) {
+  .about-page .about-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "story"
+      "professors"
+      "education"
+      "experience";
+    gap: 32px;
+  }
+
+  .about-page .about-professor-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* ==================================================
+   20. SMALL-SCREEN LAYOUT
+   Stack hero buttons and the contact card.
+   Allow footer content to wrap.
    ================================================== */
 
 @media (max-width: 767px) {
-  /* Match the widths of the two hero buttons. */
   .hero-actions {
     flex-direction: column;
     align-items: center;
@@ -554,7 +1131,6 @@ section[aria-labelledby="home-skills-title"] .card-text {
     font-size: 1rem;
   }
 
-  /* Move the contact button below the text. */
   .home-contact-card {
     flex-direction: column;
     align-items: flex-start;
@@ -566,32 +1142,34 @@ section[aria-labelledby="home-skills-title"] .card-text {
     width: 100%;
   }
 
-  /* Let footer items wrap when horizontal space is limited. */
   .portfolio-footer > .container {
     flex-wrap: wrap;
     justify-content: center;
   }
 
-  /* Reduce spacing around Skills page sections. */
   .skills-page .skills-education,
   .skills-page .skills-details {
     padding: 36px 0;
   }
 }
 
+
+/* ==================================================
+   21. PHONE LAYOUT
+   Smaller spacing and images for narrow screens.
+   ================================================== */
+
 @media (max-width: 575px) {
-  /* Full-width pages keep their zero padding
-     because main.home-layout is more specific. */
+  /* Full-width pages retain their zero main padding. */
   main {
     padding: 32px 20px;
   }
 
-  /* Stack About buttons into one column. */
   .about-actions {
     grid-template-columns: 1fr;
   }
 
-  /* Footer order: brand, social icons, copyright. */
+  /* Compact footer with social links before copyright. */
   .portfolio-footer > .container {
     flex-direction: column;
     gap: 12px;
@@ -601,7 +1179,15 @@ section[aria-labelledby="home-skills-title"] .card-text {
     order: 0;
   }
 
-  /* Compact progress cards for narrow screens. */
+  /* Consistent compact banners on phones. */
+  .page-banner,
+  .about-page .about-banner,
+  .skills-page .skills-banner {
+    min-height: 280px;
+    padding: 48px 0;
+  }
+
+  /* Skills cards. */
   .skills-page .skill-meter-card {
     padding: 22px;
   }
@@ -609,20 +1195,109 @@ section[aria-labelledby="home-skills-title"] .card-text {
   .skills-page .skill-meter-header h3 {
     font-size: 1rem;
   }
+
+  /* About content spacing. */
+  .about-page .about-content {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+
+  .about-page .about-professor-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* School images remain beside the degree details. */
+  .about-page .about-school-card {
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .about-page .about-school-photo,
+  .about-page .about-school-placeholder {
+    width: 90px;
+    height: 90px;
+  }
+
+  /* Smaller professor portraits. */
+  .about-page .about-professor-card {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .about-page .about-professor-photo,
+  .about-page .about-professor-placeholder {
+    width: 80px;
+    height: 80px;
+  }
+
+  /* Keep company logos and job details side by side. */
+  .about-page .about-experience-card {
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .about-page .about-company-logo {
+    padding-right: 14px;
+  }
+
+  .about-page .about-company-logo img {
+    height: 48px;
+  }
+
+  .about-page .about-experience-info h3 {
+    font-size: 0.95rem;
+  }
+
+  .about-page .about-experience-info .about-role {
+    font-size: 0.85rem;
+  }
+
+  .about-page .about-timeline > li::before {
+    top: 42px;
+  }
+
+  /* Project gallery spacing and card corners. */
+  .projects-page .projects-gallery {
+    padding: 40px 0;
+  }
+
+  .projects-page .projects-gallery-heading {
+    margin-bottom: 28px;
+  }
+
+  .projects-page .project-preview-card {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .projects-page .project-preview-content {
+    padding: 18px 4px 4px;
+  }
 }
 
 
 /* ==================================================
-   14. REDUCED MOTION
-   Removes custom button transitions for visitors
-   who prefer less animation.
+   22. REDUCED MOTION
+   Disable custom transitions when visitors request
+   reduced motion through their device settings.
    ================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .about-actions .about-button,
   .home-contact .home-contact-button,
   .portfolio-footer .footer-socials a,
-  .skills-page .skills-resume-button {
+  .page-banner .page-banner-button,
+  .skills-page .skills-resume-button,
+  .about-page .about-banner-button,
+  .projects-page .project-preview-card {
     transition: none;
+  }
+
+  .projects-page .project-preview-card:hover,
+  .projects-page .project-preview-card:focus-within {
+    transform: none;
   }
 }

@@ -1,7 +1,7 @@
-// Navigate between React pages without reloading the website.
-import { Link } from 'react-router-dom'
+// Shared banner used across the inner pages.
+import PageBanner from '../PageBanner.jsx'
 
-// Reuse the contact section from the Home page.
+// Shared contact section.
 import HomeContact from '../HomeContact.jsx'
 
 
@@ -31,10 +31,8 @@ const education = [
 
 // ==================================================
 // 2. SKILLS DATA
-// Each group becomes one card.
-// Each technology has:
-//   name: the displayed technology name.
-//   value: the self-assessed confidence percentage.
+// Each group becomes a card.
+// Each technology's value controls its percentage and bar.
 // ==================================================
 
 const skillGroups = [
@@ -104,38 +102,23 @@ const skillGroups = [
 
 
 // ==================================================
-// 3. SKILLS PAGE COMPONENT
-// Displays the banner, education, skills, and contact.
+// 3. SKILLS PAGE
+// Order: banner, education, technical skills, contact.
 // ==================================================
 
 function Skills() {
   return (
     <div className="skills-page">
-      {/* Banner: its background image is set in App.css. */}
-      <section
-        className="skills-banner"
-        aria-labelledby="skills-page-title"
-      >
-        <div className="container text-center">
-          <h1 id="skills-page-title">
-            Let’s turn skills into solutions.
-          </h1>
+      {/* Display the shared banner once.
+          PageBanner includes the heading and button. */}
+      <PageBanner
+        title="Let’s turn skills into solutions."
+        image="/image/Skill_banner.jpg"
+        buttonText="View My Resumes"
+        buttonLink="/services#resumes"
+      />
 
-          {/* Open the resume section on the Services page. */}
-          <Link
-            className="skills-resume-button"
-            to="/services#resumes"
-          >
-            <i
-              className="bi bi-file-earmark-person"
-              aria-hidden="true"
-            ></i>
-            View My Resumes
-          </Link>
-        </div>
-      </section>
-
-      {/* Education: create one card for each school. */}
+      {/* Education cards */}
       <section
         className="skills-education"
         aria-labelledby="education-title"
@@ -168,7 +151,7 @@ function Skills() {
         </div>
       </section>
 
-      {/* Technical skills: six groups with individual bars. */}
+      {/* Technical skills with individual progress bars */}
       <section
         className="skills-details"
         aria-labelledby="technical-skills-title"
@@ -195,7 +178,7 @@ function Skills() {
                 key={group.title}
               >
                 <article className="skill-meter-card">
-                  {/* Group icon and title. */}
+                  {/* Group icon and heading */}
                   <div className="skill-meter-header">
                     <span className="skill-meter-icon">
                       <i
@@ -207,21 +190,19 @@ function Skills() {
                     <h3>{group.title}</h3>
                   </div>
 
-                  {/* Create a progress bar for each technology. */}
+                  {/* Create one progress bar per technology. */}
                   <ul
                     className="skill-meter-list"
                     aria-label={`${group.title} skills`}
                   >
                     {group.technologies.map((technology) => (
                       <li key={technology.name}>
-                        {/* Display the name and percentage. */}
                         <div className="skill-meter-label">
                           <span>{technology.name}</span>
                           <span>{technology.value}%</span>
                         </div>
 
-                        {/* ARIA attributes make the value
-                            available to screen readers. */}
+                        {/* Provide the percentage to screen readers. */}
                         <div
                           className="skill-meter-track"
                           role="progressbar"
@@ -230,8 +211,7 @@ function Skills() {
                           aria-valuemin={0}
                           aria-valuemax={100}
                         >
-                          {/* React sets the bar width
-                              using the technology's value. */}
+                          {/* Set the visible bar width. */}
                           <div
                             className="skill-meter-fill"
                             style={{
@@ -249,12 +229,10 @@ function Skills() {
         </div>
       </section>
 
-      {/* Shared contact section. */}
+      {/* Shared contact card */}
       <HomeContact />
     </div>
   )
 }
 
-
-// Allow App.jsx to import this component.
 export default Skills
