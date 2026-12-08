@@ -1,23 +1,12 @@
 import { Link } from 'react-router-dom'
+
 import PageBanner from '../PageBanner.jsx'
 import HomeContact from '../HomeContact.jsx'
-
-// Temporary project content.
-// Replace each image with the project's screenshot when available.
-// This structure can later receive content from your backend.
-const projects = Array.from({ length: 9 }, (_, index) => ({
-  id: index + 1,
-  title: `Project ${index + 1}`,
-  description:
-    'Project details will be added here, including its purpose, features, and technologies.',
-  image: '/image/project_banner.jpg',
-  category: 'Development Project',
-}))
+import { projects } from '../data/projects.js'
 
 function Projects() {
   return (
     <div className="projects-page">
-      {/* Shared banner above the project collection. */}
       <PageBanner
         title="Turning ideas into real-world solutions."
         image="/image/project_banner.jpg"
@@ -40,7 +29,6 @@ function Projects() {
             </p>
           </header>
 
-          {/* Responsive grid: one, two, or three columns. */}
           <div className="row g-4">
             {projects.map((project) => (
               <div
@@ -48,10 +36,9 @@ function Projects() {
                 key={project.id}
               >
                 <article className="project-preview-card">
-                  {/* Preview image with a consistent aspect ratio. */}
                   <div className="project-preview-image">
                     <img
-                      src={project.image}
+                      src={project.featuredImage}
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -69,9 +56,19 @@ function Projects() {
                       </Link>
                     </h3>
 
-                    <p>{project.description}</p>
+                    <p>{project.subtitle}</p>
 
-                    {/* Separate action at the bottom of each card. */}
+                    {project.tags.length > 0 && (
+                      <ul
+                        className="project-preview-tags"
+                        aria-label={`${project.title} technologies`}
+                      >
+                        {project.tags.map((tag) => (
+                          <li key={tag}>{tag}</li>
+                        ))}
+                      </ul>
+                    )}
+
                     <Link
                       className="project-preview-link"
                       to={`/projects/${project.id}`}

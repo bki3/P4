@@ -1793,3 +1793,259 @@ main .page-banner h1,
   border-color: var(--button-interaction-background) !important;
   color: var(--button-interaction-text) !important;
 }
+/* ==================================================
+   PROJECT ARTICLE
+   Preserves the original article sequence with a
+   readable content width and the portfolio colors.
+   ================================================== */
+
+.project-article-page {
+  background-color: #ffffff;
+}
+
+.project-article-page .project-article-container {
+  max-width: 960px;
+}
+
+/* Soft background separates the introduction from the article. */
+.project-article-page .project-article-header {
+  padding: 48px 0;
+  background-color: #edf5f4;
+}
+
+.project-article-page h1 {
+  color: #06202b;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.project-article-page .project-article-subtitle {
+  margin: 0 0 24px;
+  color: #52656c;
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+/* Breadcrumb navigation wraps on narrow screens. */
+.project-article-page .project-article-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  color: #52656c;
+  font-size: 0.85rem;
+  list-style: none;
+}
+
+.project-article-page .project-article-breadcrumb li + li::before {
+  content: '/';
+  margin-right: 8px;
+  color: #52656c;
+}
+
+.project-article-page .project-article-breadcrumb a,
+.project-article-page .project-article-back {
+  color: #245656;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Category, technology labels, and article metadata. */
+.project-article-page .project-article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  color: #52656c;
+  font-size: 0.85rem;
+  list-style: none;
+}
+
+.project-article-page .project-article-category,
+.project-article-page .project-article-tag {
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.project-article-page .project-article-category {
+  background-color: #06202b;
+  color: #ffffff;
+}
+
+.project-article-page .project-article-tag {
+  border: 1px solid #ccdddd;
+  background-color: #ffffff;
+  color: #245656;
+}
+
+/* Article content and featured image. */
+.project-article-page .project-article-body {
+  padding-top: 40px;
+  padding-bottom: 48px;
+}
+
+.project-article-page .project-article-figure {
+  margin: 0 0 40px;
+}
+
+.project-article-page .project-article-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+.project-article-page .project-article-figure figcaption {
+  margin-top: 12px;
+  color: #52656c;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.project-article-page .project-article-section {
+  margin-bottom: 36px;
+}
+
+.project-article-page .project-article-body h2 {
+  margin: 0 0 18px;
+  color: #06202b;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.project-article-page .project-article-body h3 {
+  margin: 0 0 10px;
+  color: #06202b;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.project-article-page .project-article-body p {
+  margin: 0 0 16px;
+  color: #52656c;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+/* Feature icons remain aligned with multiline text. */
+.project-article-page .project-article-features {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-article-page .project-article-features li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: #52656c;
+  line-height: 1.7;
+}
+
+.project-article-page .project-article-features i {
+  flex-shrink: 0;
+  color: #386b6b;
+}
+
+/* Technology cards. */
+.project-article-page .project-article-tech {
+  height: 100%;
+  padding: 20px;
+  border: 1px solid #dce6e8;
+  border-radius: 14px;
+  background-color: #f9fbfb;
+}
+
+.project-article-page .project-article-tech > i {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: #245656;
+  font-size: 1.8rem;
+}
+
+.project-article-page .project-article-tech p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Native expandable development process. */
+.project-article-page .project-article-development {
+  margin-bottom: 36px;
+  border: 1px solid #dce6e8;
+  border-radius: 14px;
+  background-color: #f9fbfb;
+}
+
+.project-article-page .project-article-development summary {
+  padding: 20px;
+  border-radius: 14px;
+  color: #06202b;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.project-article-page .project-article-development summary:hover {
+  background-color: #edf5f4;
+}
+
+.project-article-page .project-article-development > div {
+  padding: 0 20px 20px;
+}
+
+.project-article-page .project-article-development section + section {
+  margin-top: 24px;
+}
+
+/* Link buttons inherit the site's shared teal hover rule
+   because they also use Bootstrap's btn class. */
+.project-article-page .project-article-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.project-article-page .project-article-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 2px solid #06202b;
+  border-radius: 10px;
+  background-color: #06202b;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.project-article-page .project-article-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* Restore keyboard focus over the original CSS reset. */
+.project-article-page a:focus-visible,
+.project-article-page summary:focus-visible {
+  outline: 3px solid #386b6b !important;
+  outline-offset: 4px;
+}
+
+@media (max-width: 575px) {
+  .project-article-page .project-article-header {
+    padding: 32px 0;
+  }
+
+  .project-article-page .project-article-body {
+    padding-top: 28px;
+    padding-bottom: 32px;
+  }
+}
