@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
 import Welcome from './Welcome.jsx'
+import CookiePreferences from './CookiePreferences.jsx'
 
 import Home from './pages/Home.jsx'
 import About from './pages/About.jsx'
@@ -63,6 +64,7 @@ function App() {
       </main>
 
       <Footer />
+      <CookiePreferences />
     </>
   )
 }
