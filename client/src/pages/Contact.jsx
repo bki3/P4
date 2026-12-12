@@ -1,10 +1,13 @@
+import { useRef, useState } from 'react'
 import PageBanner from '../PageBanner.jsx'
 
-// Public contact address.
-// Change this if you prefer a different email.
+// ==================================================
+// 1. PUBLIC CONTACT INFORMATION
+// The email link remains available beside the form.
+// ==================================================
+
 const contactEmail = 'bki@njit.edu'
 
-// Social links displayed beside the form.
 const socialLinks = [
   {
     title: 'GitHub',
@@ -23,36 +26,99 @@ const socialLinks = [
   },
 ]
 
+// ==================================================
+// 2. CONTACT PAGE
+// ==================================================
+
 function Contact() {
-  // Prepare an email using the visitor's form entries.
-  // This opens their email application; it does not send
-  // or store a message through the website.
-  function handleSubmit(event) {
+  // State controls the button and submission feedback.
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [feedback, setFeedback] = useState(null)
+
+  // Prevent simultaneous requests from repeated clicks.
+  const submittingRef = useRef(false)
+
+  // ==================================================
+  // 3. SEND THE FORM TO THE EXPRESS BACKEND
+  // ==================================================
+
+  async function handleSubmit(event) {
     event.preventDefault()
 
-    const formData = new FormData(event.currentTarget)
+    if (submittingRef.current) return
 
-    const name = String(formData.get('name') ?? '').trim()
-    const email = String(formData.get('email') ?? '').trim()
-    const subject = String(formData.get('subject') ?? '').trim()
-    const message = String(formData.get('message') ?? '').trim()
+    // Keep the form reference available after awaiting fetch().
+    const form = event.currentTarget
+    const formData = new FormData(form)
 
-    const body = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      '',
-      message,
-    ].join('\n')
+    // Remove spaces around each entry.
+    const submission = {
+      name: String(formData.get('name') ?? '').trim(),
+      email: String(formData.get('email') ?? '').trim(),
+      subject: String(formData.get('subject') ?? '').trim(),
+      message: String(formData.get('message') ?? '').trim(),
+    }
 
-    window.location.href =
-      `mailto:${contactEmail}` +
-      `?subject=${encodeURIComponent(subject)}` +
-      `&body=${encodeURIComponent(body)}`
+    // Reject entries containing only spaces.
+    if (Object.values(submission).some((value) => !value)) {
+      setFeedback({
+        type: 'error',
+        message: 'Please complete all fields.',
+      })
+      return
+    }
+
+    submittingRef.current = true
+    setIsSubmitting(true)
+    setFeedback(null)
+
+    try {
+      // Vite forwards /api requests to Express during development.
+      // Database credentials stay exclusively on the backend.
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(submission),
+      })
+
+      // Avoid crashing if the server returns a non-JSON response.
+      const result = await response.json().catch(() => null)
+
+      if (!response.ok) {
+        setFeedback({
+          type: 'error',
+          message:
+            result?.message ||
+            'Your message could not be saved. Please try again.',
+        })
+        return
+      }
+
+      setFeedback({
+        type: 'success',
+        message: 'Thank you! Your message has been received.',
+      })
+
+      // Clear entries only after the backend confirms success.
+      form.reset()
+    } catch {
+      // Keep the visitor's entries when delivery is uncertain.
+      setFeedback({
+        type: 'error',
+        message:
+          'Unable to confirm delivery. Please check your connection before trying again.',
+      })
+    } finally {
+      submittingRef.current = false
+      setIsSubmitting(false)
+    }
   }
 
   return (
     <div className="contact-page">
-      {/* Shared banner; Contact needs no banner button. */}
+      {/* 4. Shared page banner. */}
       <PageBanner
         title="Let’s start a conversation."
         image="/image/contact_banner.jpg"
@@ -64,7 +130,7 @@ function Contact() {
       >
         <div className="container">
           <div className="contact-grid">
-            {/* Contact information and social profiles. */}
+            {/* 5. Contact information and social profiles. */}
             <div className="contact-information">
               <span className="contact-eyebrow">
                 GET IN TOUCH
@@ -79,6 +145,7 @@ function Contact() {
                 or a question, I’d be happy to hear from you.
               </p>
 
+              {/* Optional direct email link. */}
               <a
                 className="contact-email-card"
                 href={`mailto:${contactEmail}`}
@@ -127,15 +194,18 @@ function Contact() {
               </ul>
             </div>
 
-            {/* Message form with visible labels. */}
+            {/* 6. Message form with visible labels. */}
             <div className="contact-form-card">
               <h2 id="contact-form-title">
                 Write your message
               </h2>
 
-              <p id="contact-form-note" className="contact-form-note">
-                All fields are required. This form opens your
-                email app, where you can review and send your message.
+              <p
+                id="contact-form-note"
+                className="contact-form-note"
+              >
+                All fields are required. Your details will be
+                used to review and respond to your message.
               </p>
 
               <form
@@ -143,6 +213,7 @@ function Contact() {
                 onSubmit={handleSubmit}
                 aria-labelledby="contact-form-title"
                 aria-describedby="contact-form-note"
+                aria-busy={isSubmitting}
               >
                 <div className="contact-form-row">
                   <div className="contact-field">
@@ -156,6 +227,7 @@ function Contact() {
                       type="text"
                       autoComplete="name"
                       maxLength={100}
+                      readOnly={isSubmitting}
                       required
                     />
                   </div>
@@ -171,6 +243,7 @@ function Contact() {
                       type="email"
                       autoComplete="email"
                       maxLength={254}
+                      readOnly={isSubmitting}
                       required
                     />
                   </div>
@@ -186,6 +259,7 @@ function Contact() {
                     name="subject"
                     type="text"
                     maxLength={150}
+                    readOnly={isSubmitting}
                     required
                   />
                 </div>
@@ -200,21 +274,43 @@ function Contact() {
                     name="message"
                     rows={6}
                     maxLength={3000}
+                    readOnly={isSubmitting}
                     required
                   ></textarea>
                 </div>
 
+                {/* Disable submission while the request is running. */}
                 <button
                   className="contact-submit-button"
                   type="submit"
+                  disabled={isSubmitting}
                 >
-                  Open Email App
+                  {isSubmitting ? 'Sending…' : 'Send Message'}
+
                   <i
                     className="bi bi-arrow-up-right"
                     aria-hidden="true"
                   ></i>
                 </button>
               </form>
+
+              {/* 7. Announce feedback outside the busy form. */}
+              <div
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                {feedback && (
+                  <p
+                    className={`mt-3 mb-0 ${
+                      feedback.type === 'success'
+                        ? 'text-success'
+                        : 'text-danger'
+                    }`}
+                  >
+                    {feedback.message}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>
