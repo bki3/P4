@@ -100,6 +100,7 @@ section[aria-labelledby="home-skills-title"] .card-text,
    25. Shared button interaction colors
    26. Project articles
    27. Visitor preferences
+   28. Home page refinements
 
    Bootstrap provides containers, rows, and columns.
    portfolio.css supplies the original site styles.
@@ -2302,5 +2303,207 @@ main .page-banner h1,
 
   .cookie-preferences .cookie-preferences-actions .cookie-settings-button {
     flex-basis: 100%;
+  }
+}
+
+/* ==================================================
+   28. HOME PAGE REFINEMENTS
+   The older portfolio.css uses !important for some
+   colors and backgrounds. These scoped overrides win
+   without changing page structure or responsive sizing.
+   ================================================== */
+
+/* Navy navigation text with a blue active-page underline.
+   aria-current supports NavLink as well as .active. */
+.navbar .navbar-brand,
+.navbar .navbar-nav .nav-link,
+.navbar .navbar-nav .nav-link:is(:hover, :focus-visible, .active),
+.navbar .navbar-nav .nav-link[aria-current="page"] {
+  color: var(--color-navy) !important;
+}
+
+.navbar .navbar-nav .nav-link:is(.active, [aria-current="page"]) {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-sky);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+}
+
+.navbar {
+  background-color: var(--color-white) !important;
+}
+
+/* A consistent navy overlay keeps white hero text clear.
+   Background video, positioning and animation are preserved. */
+.hero-section .hero-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 32, 43, 0.66),
+    rgba(6, 32, 43, 0.82)
+  );
+}
+
+/* White skills cards sit above the soft About background.
+   Inset accents do not change card dimensions. */
+section[aria-labelledby="home-skills-title"],
+section[aria-labelledby="home-skills-title"] .card,
+section[aria-labelledby="home-skills-title"] .card-body {
+  background: var(--color-white) !important;
+}
+
+section[aria-labelledby="home-skills-title"] .card {
+  box-shadow: inset 0 3px 0 var(--color-sky);
+}
+
+#about-freelancer {
+  background: var(--color-ice) !important;
+}
+
+/* Natural word spacing is easier to read in narrow columns.
+   This also overrides any existing .text-justify utility. */
+section[aria-labelledby="home-skills-title"] .card-text,
+#about-freelancer p {
+  text-align: left !important;
+}
+
+/* The legacy primary-button focus state used teal.
+   Keep keyboard focus navy with a visible white hero ring. */
+.hero-actions .btn-primary:focus-visible:not(:hover):not(:active) {
+  background-color: var(--color-navy) !important;
+  border-color: var(--color-navy) !important;
+  color: var(--color-white) !important;
+}
+/* Consistent page and section backgrounds */
+body,
+main,
+.navbar,
+main section,
+#about-freelancer,
+.home-contact,
+.portfolio-footer,
+.cookie-preferences {
+  background-color: var(--color-ice) !important;
+}
+
+/* Override the older background shorthand */
+section.bg-light,
+#about-freelancer {
+  background: var(--color-ice) !important;
+}
+
+/* Keep homepage cards white */
+section[aria-labelledby="home-skills-title"] .card,
+section[aria-labelledby="home-skills-title"] .card-body {
+  background: var(--color-white) !important;
+}
+/* Shared rounded corners */
+:root {
+  --radius-button: 14px;
+  --radius-card: 24px;
+}
+
+/* Rectangular buttons across the site */
+.btn,
+.about-button,
+.home-contact-button,
+.page-banner-button,
+.about-banner-button,
+.skills-resume-button,
+.project-card-button,
+.project-article-button,
+.resume-view-button,
+.resume-download-button,
+.contact-submit-button,
+.contact-social-links a,
+.cookie-preferences .cookie-choice-button {
+  border-radius: var(--radius-button) !important;
+}
+
+/* Cards and content panels */
+.card,
+.skill-meter-card,
+.about-professor-card,
+.about-school-card,
+.about-experience-card,
+.project-preview-card,
+.service-card,
+.resume-card,
+.contact-email-card,
+.contact-form-card,
+.home-contact-card,
+.project-article-tech,
+.project-article-development {
+  border-radius: var(--radius-card) !important;
+}
+
+/* Match the homepage card backgrounds to their corners */
+.card > .card-body:first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.card > .card-body:last-child {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+
+/* Rounded project previews */
+.projects-page .project-preview-image,
+.project-article-page .project-article-figure img {
+  border-radius: 18px !important;
+}
+/* Show more of the background video */
+.hero-section .hero-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 32, 43, 0.30),
+    rgba(6, 32, 43, 0.50)
+  ) !important;
+}
+
+/* Help the white heading stand out */
+.hero-section h1 {
+  text-shadow: 0 2px 8px rgba(6, 32, 43, 0.35);
+}
+
+/* Make the primary action clearly visible */
+.hero-section .hero-actions .btn.btn-primary,
+.hero-section .hero-actions .btn.btn-primary:focus-visible:not(:hover):not(:active) {
+  background: var(--color-sky) !important;
+  border-color: var(--color-sky) !important;
+  color: var(--color-navy) !important;
+}
+/* Copyright and privacy settings beside each other */
+.portfolio-footer .footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  order: 1;
+  gap: 4px 20px;
+  min-width: 0;
+}
+
+.portfolio-footer .footer-legal .footer-copyright {
+  order: 0;
+  margin: 0;
+}
+
+.portfolio-footer .footer-legal .cookie-preferences {
+  order: 1;
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+}
+
+.portfolio-footer .cookie-settings-button {
+  white-space: nowrap;
+}
+
+/* Allow wrapping on smaller screens */
+@media (max-width: 991px) {
+  .portfolio-footer > .container {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }
