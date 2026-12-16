@@ -1,3 +1,32 @@
+/* =============================================================
+   BI DEV PORTFOLIO — COMPLETE APP STYLESHEET
+
+   Install: replace client/src/App.css with this entire file.
+   Keep the App.css import in App.jsx.
+
+   DESIGN GUIDE
+   - Site backgrounds: ice blue; primary text: deep navy.
+   - Buttons: navy/white, with sky blue hover and navy text.
+   - Home hero primary action: sky blue/navy for visibility.
+   - Cards: 24px corners; rectangular buttons: 14px corners.
+   - Education feature cards: red header, cream details, serif title.
+   - Footer: brand, copyright/privacy group, circular social icons.
+
+   HOW TO EDIT
+   1. Change the shared colors and radii in :root below.
+   2. Use the numbered contents list to locate a component.
+   3. Edit a component's existing rule instead of appending a fix.
+   4. Sections 28–33 contain final compatibility and design rules.
+   5. Check desktop, tablet and phone layouts after changing sizes.
+
+   DEPENDENCIES AND SCOPE
+   Bootstrap supplies containers and icons. Existing portfolio.css
+   supplies older styles, so a few !important overrides are needed.
+   CSS controls appearance only. Consent storage, contact requests,
+   navigation, education records and skills values remain in React.
+   Success/error colors are not replaced by the decorative palette.
+   ============================================================= */
+
 /* ==================================================
    SKY BLUE PALETTE
    Change these six values to maintain the whole theme.
@@ -12,6 +41,14 @@
   --color-white: #FFFFFF;
   --color-slate: #53656B;
   --color-border: #DDE5E7;
+
+  /* Rectangular controls and cards; social icons stay circular. */
+  --radius-button: 14px;
+  --radius-card: 24px;
+
+  /* Shared hover/pressed colors. */
+  --button-interaction-background: var(--color-sky);
+  --button-interaction-text: var(--color-navy);
 }
 
 /* Theme the shared navigation without changing its layout. */
@@ -66,9 +103,9 @@ section[aria-labelledby="home-skills-title"] .card-text,
 }
 
 .hero-actions .btn:first-child {
-  border-color: var(--color-navy);
-  background-color: var(--color-navy);
-  color: var(--color-white);
+  border-color: var(--color-sky);
+  background-color: var(--color-sky);
+  color: var(--color-navy);
 }
 
 /* ==================================================
@@ -100,7 +137,12 @@ section[aria-labelledby="home-skills-title"] .card-text,
    25. Shared button interaction colors
    26. Project articles
    27. Visitor preferences
-   28. Home page refinements
+   28. Consistent backgrounds and legacy CSS compatibility
+   29. Shared rounded corners
+   30. Home video overlay and primary action
+   31. Footer privacy alignment
+   32. Compact skills grid and older education cards
+   33. Education feature cards
 
    Bootstrap provides containers, rows, and columns.
    portfolio.css supplies the original site styles.
@@ -184,11 +226,11 @@ main.home-layout {
 
 /* ==================================================
    4. HOME SKILLS AND ABOUT CONTENT
-   Justified text and icons beside About headings.
+   Left-aligned text and icons beside About headings.
    ================================================== */
 
 section[aria-labelledby="home-skills-title"] .card-text {
-  text-align: justify;
+  text-align: left !important;
 }
 
 #about-freelancer .home-about-heading {
@@ -211,7 +253,7 @@ section[aria-labelledby="home-skills-title"] .card-text {
 #about-freelancer p {
   font-size: 0.95rem;
   line-height: 1.7;
-  text-align: justify;
+  text-align: left !important;
 }
 
 
@@ -294,7 +336,7 @@ section[aria-labelledby="home-skills-title"] .card-text {
   padding: 32px;
   border: 1px solid var(--color-border);
   border-radius: 20px;
-  background: linear-gradient(120deg, var(--color-ice), var(--color-ice));
+  background: var(--color-ice);
 }
 
 .home-contact-card > div {
@@ -508,7 +550,8 @@ main .page-banner h1,
 
 /* ==================================================
    9. SKILLS EDUCATION SECTION
-   Bootstrap controls the education card columns.
+   The feature-card layout is defined in section 33.
+   Older education-card markup remains supported.
    ================================================== */
 
 .skills-page .skills-education {
@@ -1844,11 +1887,6 @@ main .page-banner h1,
    Existing button sizes and shapes remain unchanged.
    ================================================== */
 
-:root {
-  --button-interaction-background: var(--color-sky);
-  --button-interaction-text: var(--color-navy);
-}
-
 /* Include Bootstrap buttons and our custom buttons.
    Disabled controls keep their existing appearance. */
 :is(
@@ -2142,7 +2180,7 @@ main .page-banner h1,
    Preference storage and analytics behavior belong in JS.
    ================================================== */
 
-/* Reopen control below the shared footer. */
+/* Reopen control; Footer.jsx places this beside the copyright. */
 .cookie-preferences {
   padding: 8px 20px;
   background-color: var(--color-ice);
@@ -2306,13 +2344,16 @@ main .page-banner h1,
   }
 }
 
+
 /* ==================================================
-   28. HOME PAGE REFINEMENTS
-   The older portfolio.css uses !important for some
-   colors and backgrounds. These scoped overrides win
-   without changing page structure or responsive sizing.
+   28. CONSISTENT BACKGROUNDS AND LEGACY CSS COMPATIBILITY
+   The original portfolio.css contains !important declarations.
+   These overrides keep page backgrounds ice blue and card
+   surfaces white. Background images are preserved because
+   page-level rules change background-color only.
    ================================================== */
 
+/* Brand, active navigation and hover text remain navy. */
 /* Navy navigation text with a blue active-page underline.
    aria-current supports NavLink as well as .active. */
 .navbar .navbar-brand,
@@ -2329,50 +2370,8 @@ main .page-banner h1,
   text-underline-offset: 8px;
 }
 
-.navbar {
-  background-color: var(--color-white) !important;
-}
 
-/* A consistent navy overlay keeps white hero text clear.
-   Background video, positioning and animation are preserved. */
-.hero-section .hero-overlay {
-  background: linear-gradient(
-    180deg,
-    rgba(6, 32, 43, 0.66),
-    rgba(6, 32, 43, 0.82)
-  );
-}
 
-/* White skills cards sit above the soft About background.
-   Inset accents do not change card dimensions. */
-section[aria-labelledby="home-skills-title"],
-section[aria-labelledby="home-skills-title"] .card,
-section[aria-labelledby="home-skills-title"] .card-body {
-  background: var(--color-white) !important;
-}
-
-section[aria-labelledby="home-skills-title"] .card {
-  box-shadow: inset 0 3px 0 var(--color-sky);
-}
-
-#about-freelancer {
-  background: var(--color-ice) !important;
-}
-
-/* Natural word spacing is easier to read in narrow columns.
-   This also overrides any existing .text-justify utility. */
-section[aria-labelledby="home-skills-title"] .card-text,
-#about-freelancer p {
-  text-align: left !important;
-}
-
-/* The legacy primary-button focus state used teal.
-   Keep keyboard focus navy with a visible white hero ring. */
-.hero-actions .btn-primary:focus-visible:not(:hover):not(:active) {
-  background-color: var(--color-navy) !important;
-  border-color: var(--color-navy) !important;
-  color: var(--color-white) !important;
-}
 /* Consistent page and section backgrounds */
 body,
 main,
@@ -2396,11 +2395,19 @@ section[aria-labelledby="home-skills-title"] .card,
 section[aria-labelledby="home-skills-title"] .card-body {
   background: var(--color-white) !important;
 }
-/* Shared rounded corners */
-:root {
-  --radius-button: 14px;
-  --radius-card: 24px;
+
+/* Decorative inset stripe adds blue without changing card size. */
+section[aria-labelledby="home-skills-title"] .card {
+  box-shadow: inset 0 3px 0 var(--color-sky);
 }
+
+
+
+/* ==================================================
+   29. SHARED ROUNDED CORNERS
+   Preserve each component's layout while sharing corner sizes.
+   Footer social circles and the full-width privacy banner are excluded.
+   ================================================== */
 
 /* Rectangular buttons across the site */
 .btn,
@@ -2452,6 +2459,15 @@ section[aria-labelledby="home-skills-title"] .card-body {
 .project-article-page .project-article-figure img {
   border-radius: 18px !important;
 }
+
+
+/* ==================================================
+   30. HOME VIDEO OVERLAY AND PRIMARY ACTION
+   Use the approved lighter overlay: 30% at the top, 50% below.
+   Only the home video banner is affected; inner banners keep
+   their own image overlays supplied by PageBanner.jsx.
+   ================================================== */
+
 /* Show more of the background video */
 .hero-section .hero-overlay {
   background: linear-gradient(
@@ -2473,6 +2489,15 @@ section[aria-labelledby="home-skills-title"] .card-body {
   border-color: var(--color-sky) !important;
   color: var(--color-navy) !important;
 }
+
+
+/* ==================================================
+   31. FOOTER PRIVACY ALIGNMENT
+   Footer.jsx renders CookiePreferences inside .footer-legal.
+   App.jsx should render Footer once, without a second
+   CookiePreferences instance. Mobile layouts may wrap.
+   ================================================== */
+
 /* Copyright and privacy settings beside each other */
 .portfolio-footer .footer-legal {
   display: flex;
@@ -2506,4 +2531,599 @@ section[aria-labelledby="home-skills-title"] .card-body {
     flex-wrap: wrap;
     justify-content: center;
   }
+}
+
+
+/* ==================================================
+   32. COMPACT SKILLS GRID AND OLDER EDUCATION CARDS
+   Three skill columns become two on tablets and one on phones.
+   Cards fit their content instead of stretching vertically.
+   The old .education-card rules support older markup only.
+   ================================================== */
+
+/* Skills page: clearer education and compact skill cards */
+.skills-page .skills-education {
+  padding: 48px 0 24px;
+}
+
+.skills-page .skills-education h2 {
+  margin-bottom: 28px;
+  text-transform: none;
+}
+
+/* White education cards with the shared rounded corners */
+.skills-page .education-card {
+  height: 100%;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card, 24px);
+  background: var(--color-white);
+  box-shadow: 0 4px 16px rgba(6, 32, 43, 0.04);
+}
+
+.skills-page .education-card h3 {
+  margin: 0 0 10px;
+  color: var(--color-navy);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.skills-page .education-card .education-program {
+  margin: 0 0 8px;
+  color: var(--color-navy);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.skills-page .education-card .education-date {
+  margin: 0 0 14px;
+  color: var(--color-slate);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.skills-page .education-card .skill-description {
+  margin: 12px 0 0;
+  color: var(--color-slate);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+/* Three columns, with cards aligned at the top */
+.skills-page .skills-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+
+.skills-page .skills-card-grid .skill-meter-card {
+  height: auto;
+  min-width: 0;
+  padding: 24px;
+}
+
+.skills-page .skill-meter-header {
+  margin-bottom: 22px;
+}
+
+.skills-page .skill-meter-list {
+  gap: 18px;
+}
+
+.skills-page .skill-meter-list > li {
+  margin: 0;
+  padding: 0;
+}
+
+.skills-page .skill-meter-label {
+  margin-bottom: 7px;
+}
+
+.skills-page .skill-meter-track {
+  height: 8px;
+}
+
+/* Two columns on tablets */
+@media (max-width: 991px) {
+  .skills-page .skills-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* One column on phones */
+@media (max-width: 575px) {
+  .skills-page .skills-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .skills-page .education-card,
+  .skills-page .skills-card-grid .skill-meter-card {
+    padding: 22px;
+  }
+
+  .skills-page .skills-education {
+    padding: 36px 0 20px;
+  }
+}
+
+/* ==================================================
+   33. EDUCATION FEATURE CARDS
+   Desktop: three cards beside each other.
+   Smaller screens: cards stack in one column.
+   Uses the existing website palette.
+   ================================================== */
+
+.skills-page .education-feature-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 24px;
+  max-width: none;
+  margin: 0;
+}
+
+/* Shared card shell */
+.skills-page .education-feature-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--color-ice);
+}
+
+/* Navy header with rounded top corners */
+.skills-page .education-feature-header {
+  flex-shrink: 0;
+  padding: 24px;
+  border-radius: 23px 23px 0 0;
+  background: var(--color-navy);
+}
+
+/* Small sky blue label and decorative line */
+.skills-page .education-feature-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: var(--color-sky);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.skills-page .education-feature-eyebrow::before {
+  content: '';
+  flex-shrink: 0;
+  width: 20px;
+  height: 2px;
+  background: currentColor;
+}
+
+/* Large serif school name */
+.skills-page .education-feature-header h3 {
+  margin: 0;
+  color: var(--color-white);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.5rem, 2.1vw, 2rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+}
+
+/* Details panel */
+.skills-page .education-feature-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px;
+}
+
+.skills-page .education-feature-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.skills-page .education-feature-label {
+  margin: 0 0 10px;
+  color: var(--color-slate);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Major, minor and degree */
+.skills-page .education-feature-fields {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.skills-page .education-feature-fields > div {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+}
+
+.skills-page .education-feature-fields dt {
+  color: var(--color-slate);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.skills-page .education-feature-fields dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-navy);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.skills-page .education-feature-date {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Description separated by a subtle divider */
+.skills-page .education-feature-description {
+  margin: 24px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-slate);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+/* Stack cards before their content becomes cramped */
+@media (max-width: 991px) {
+  .skills-page .education-feature-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On wide desktops, place graduation beside study details */
+@media (min-width: 1200px) {
+  .skills-page .education-feature-details {
+    grid-template-columns:
+      minmax(0, 1.5fr)
+      minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+/* Compact education cards */
+.skills-page .education-feature-header {
+  display: flex;
+  align-items: center;
+  min-height: 140px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.skills-page .education-feature-header h3 {
+  font-size: clamp(1.3rem, 1.7vw, 1.65rem);
+  line-height: 1.2;
+}
+
+.skills-page .education-feature-body {
+  padding: 22px;
+}
+
+/* Give the study details more room than the date */
+.skills-page .education-feature-details {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+}
+
+.skills-page .education-feature-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+}
+
+.skills-page .education-feature-fields > div {
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.skills-page .education-feature-fields dt {
+  font-size: 0.6rem;
+}
+
+.skills-page .education-feature-fields dd {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.skills-page .education-feature-graduation {
+  max-width: 110px;
+}
+
+.skills-page .education-feature-date {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.skills-page .education-feature-description {
+  margin-top: 20px;
+  padding-top: 16px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+/* Stack details when the screen becomes narrow */
+@media (max-width: 575px) {
+  .skills-page .education-feature-header {
+    min-height: auto;
+  }
+
+  .skills-page .education-feature-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .skills-page .education-feature-graduation {
+    max-width: none;
+  }
+}
+.skills-page .education-feature-header {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.skills-page .education-feature-eyebrow {
+  margin-bottom: 12px;
+}
+
+.skills-page .education-feature-eyebrow::before {
+  display: none;
+}
+/* ==================================================
+   TECHNICAL SKILLS — COMPACT NUMBERED CARDS
+   Uses the existing navy, sky blue and ice blue palette.
+   ================================================== */
+
+.skills-page .skills-details {
+  padding: 48px 0;
+}
+
+/* Title left; confidence explanation right */
+.skills-page .toolkit-introduction {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.skills-page .toolkit-heading {
+  min-width: 0;
+}
+
+.skills-page .toolkit-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: var(--color-navy);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.skills-page .toolkit-eyebrow::before {
+  content: '';
+  width: 18px;
+  height: 3px;
+  flex-shrink: 0;
+  background: var(--color-sky);
+}
+
+.skills-page .toolkit-heading h2 {
+  margin: 0 0 8px;
+  color: var(--color-navy);
+  font-size: clamp(1.8rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.skills-page .toolkit-heading p {
+  margin: 0;
+  color: var(--color-slate);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* Small explanation beside the heading */
+.skills-page .toolkit-assessment {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 340px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-slate);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.skills-page .toolkit-assessment::before {
+  content: '';
+  flex-shrink: 0;
+  width: 14px;
+  height: 3px;
+  background: var(--color-sky);
+}
+
+/* Three columns; each card fits its content */
+.skills-page .toolkit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+
+.skills-page .toolkit-card {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-white);
+}
+
+/* Navy header follows the card corners */
+.skills-page .toolkit-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 18px;
+  border-radius: 17px 17px 0 0;
+  background: var(--color-navy);
+}
+
+.skills-page .toolkit-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--color-sky);
+  color: var(--color-navy);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.skills-page .toolkit-card-header h3 {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-white);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Compact list with consistent spacing */
+.skills-page .toolkit-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 20px 18px;
+  list-style: none;
+}
+
+.skills-page .toolkit-list > li {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.skills-page .toolkit-skill-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  color: var(--color-navy);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.skills-page .toolkit-skill-label > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.skills-page .toolkit-percentage {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--color-ice);
+  color: var(--color-navy);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Thin sky blue confidence bars */
+.skills-page .toolkit-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-border);
+}
+
+.skills-page .toolkit-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-sky);
+}
+
+/* Tablets: two columns */
+@media (max-width: 991px) {
+  .skills-page .toolkit-introduction {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .skills-page .toolkit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Phones: one column */
+@media (max-width: 575px) {
+  .skills-page .skills-details {
+    padding: 36px 0;
+  }
+
+  .skills-page .toolkit-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .skills-page .toolkit-assessment {
+    max-width: 100%;
+  }
+}
+.skills-page .toolkit-assessment {
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.skills-page .toolkit-assessment::before {
+  display: none;
 }

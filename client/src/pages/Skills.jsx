@@ -1,44 +1,50 @@
-// Shared banner used across the inner pages.
 import PageBanner from '../PageBanner.jsx'
-
-// Shared contact section.
 import HomeContact from '../HomeContact.jsx'
 
-
 // ==================================================
-// 1. EDUCATION DATA
-// Each object becomes one education card.
+// 1. EDUCATION
+// Listed from current studies to earlier qualifications.
 // ==================================================
 
 const education = [
   {
-    title: 'Abidjan University | Bioanthropology',
+    school: 'New Jersey Institute of Technology',
+    major: 'Information Systems',
+    minor: 'Information Technology',
+    dateLabel: 'Exp. graduation',
+    date: 'April 2027',
     description:
-      'Studied Bioanthropology, exploring human behavior and the relationship between people and their environment.',
+      'Studying Information Systems with an IT minor.',
   },
   {
-    title: 'Essex County College | Computer Information Systems',
+    school: 'Essex County College',
+    major: 'Information Systems',
+    qualification: 'Associate of Science',
+    dateLabel: 'Graduated',
+    date: 'May 2023',
     description:
-      'Earned an Associate of Science in Computer Information Systems in May 2023.',
+      'Built a foundation in computing and information systems.',
   },
   {
-    title: 'NJIT | Information Systems',
+    school: 'Université Félix Houphouët-Boigny',
+    major: 'Bioanthropology',
+    qualification: 'Bachelor’s degree',
+    dateLabel: 'Graduated',
+    date: 'Dec 2014',
     description:
-      'Studying Information Systems with an Information Technology minor. Expected graduation: April 2027.',
+      'Studied human behavior and the environment.',
   },
 ]
 
-
 // ==================================================
-// 2. SKILLS DATA
-// Each group becomes a card.
-// Each technology's value controls its percentage and bar.
+// 2. TECHNICAL SKILLS
+// Values control the visible bars and accessible values.
+// Card numbers are generated from the group order.
 // ==================================================
 
 const skillGroups = [
   {
     title: 'Frontend Development',
-    icon: 'bi-code-slash',
     technologies: [
       { name: 'HTML5', value: 90 },
       { name: 'CSS', value: 90 },
@@ -50,7 +56,6 @@ const skillGroups = [
   },
   {
     title: 'Backend Development',
-    icon: 'bi-server',
     technologies: [
       { name: 'Node.js', value: 85 },
       { name: 'Express', value: 85 },
@@ -61,7 +66,6 @@ const skillGroups = [
   },
   {
     title: 'Databases',
-    icon: 'bi-database',
     technologies: [
       { name: 'MongoDB', value: 85 },
       { name: 'MySQL', value: 85 },
@@ -70,7 +74,6 @@ const skillGroups = [
   },
   {
     title: 'Cloud & AI',
-    icon: 'bi-cloud',
     technologies: [
       { name: 'Cloud Fundamentals', value: 75 },
       { name: 'Generative AI', value: 80 },
@@ -79,7 +82,6 @@ const skillGroups = [
   },
   {
     title: 'Development Workflow',
-    icon: 'bi-git',
     technologies: [
       { name: 'Git', value: 85 },
       { name: 'GitHub', value: 90 },
@@ -90,7 +92,6 @@ const skillGroups = [
   },
   {
     title: 'API Development & Testing',
-    icon: 'bi-braces',
     technologies: [
       { name: 'REST APIs', value: 85 },
       { name: 'JSON', value: 90 },
@@ -100,17 +101,14 @@ const skillGroups = [
   },
 ]
 
-
 // ==================================================
 // 3. SKILLS PAGE
-// Order: banner, education, technical skills, contact.
+// Banner → Education → Technical Skills → Contact.
 // ==================================================
 
 function Skills() {
   return (
     <div className="skills-page">
-      {/* Display the shared banner once.
-          PageBanner includes the heading and button. */}
       <PageBanner
         title="Let’s turn skills into solutions."
         image="/image/Skill_banner.jpg"
@@ -124,112 +122,161 @@ function Skills() {
         aria-labelledby="education-title"
       >
         <div className="container">
-          <h2 id="education-title">
-            Academic Institutions Attended
-          </h2>
+          <h2 id="education-title">Education</h2>
 
-          <div className="row g-4">
-            {education.map((school) => (
-              <div
-                className="col-12 col-md-4"
-                key={school.title}
+          <div className="education-feature-list">
+            {education.map((school, index) => (
+              <article
+                className="education-feature-card"
+                key={school.school}
+                aria-labelledby={`education-school-${index}`}
               >
-                <article className="card h-100">
-                  <div className="card-body p-4">
-                    <h3 className="h5 fw-bold">
-                      {school.title}
-                    </h3>
+                <header className="education-feature-header">
+                  <span className="education-feature-eyebrow">
+                    School
+                  </span>
 
-                    <p className="skill-description">
-                      {school.description}
-                    </p>
+                  <h3 id={`education-school-${index}`}>
+                    {school.school}
+                  </h3>
+                </header>
+
+                <div className="education-feature-body">
+                  <div className="education-feature-details">
+                    <div>
+                      <p className="education-feature-label">
+                        Field of study
+                      </p>
+
+                      <dl className="education-feature-fields">
+                        <div>
+                          <dt>Major</dt>
+                          <dd>{school.major}</dd>
+                        </div>
+
+                        {school.minor && (
+                          <div>
+                            <dt>Minor</dt>
+                            <dd>{school.minor}</dd>
+                          </div>
+                        )}
+
+                        {school.qualification && (
+                          <div>
+                            <dt>Degree</dt>
+                            <dd>{school.qualification}</dd>
+                          </div>
+                        )}
+                      </dl>
+                    </div>
+
+                    <div className="education-feature-graduation">
+                      <p className="education-feature-label">
+                        {school.dateLabel}
+                      </p>
+
+                      <p className="education-feature-date">
+                        {school.date}
+                      </p>
+                    </div>
                   </div>
-                </article>
-              </div>
+
+                  <p className="education-feature-description">
+                    {school.description}
+                  </p>
+                </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Technical skills with individual progress bars */}
+      {/* Technical skills with numbered navy headers */}
       <section
         className="skills-details"
         aria-labelledby="technical-skills-title"
       >
         <div className="container">
-          <div className="skills-section-heading">
-            <span className="skills-eyebrow">MY TOOLKIT</span>
+          <div className="toolkit-introduction">
+            <div className="toolkit-heading">
+              <span className="toolkit-eyebrow">
+                My toolkit
+              </span>
 
-            <h2 id="technical-skills-title">
-              Technical Skills
-            </h2>
+              <h2 id="technical-skills-title">
+                Technical Skills
+              </h2>
 
-            <p>Technologies I use and explore.</p>
+              <p>Technologies I use and explore.</p>
+            </div>
 
-            <p className="skills-assessment-note">
+            <p
+              id="skills-assessment-note"
+              className="toolkit-assessment"
+            >
               Percentages reflect my self-assessed confidence.
             </p>
           </div>
 
-          <div className="row g-4">
-            {skillGroups.map((group) => (
-              <div
-                className="col-12 col-md-6 col-lg-4"
+          <div className="toolkit-grid">
+            {skillGroups.map((group, index) => (
+              <article
+                className="toolkit-card"
                 key={group.title}
+                aria-labelledby={`toolkit-group-${index}`}
               >
-                <article className="skill-meter-card">
-                  {/* Group icon and heading */}
-                  <div className="skill-meter-header">
-                    <span className="skill-meter-icon">
-                      <i
-                        className={`bi ${group.icon}`}
-                        aria-hidden="true"
-                      ></i>
-                    </span>
-
-                    <h3>{group.title}</h3>
-                  </div>
-
-                  {/* Create one progress bar per technology. */}
-                  <ul
-                    className="skill-meter-list"
-                    aria-label={`${group.title} skills`}
+                <header className="toolkit-card-header">
+                  <span
+                    className="toolkit-number"
+                    aria-hidden="true"
                   >
-                    {group.technologies.map((technology) => (
-                      <li key={technology.name}>
-                        <div className="skill-meter-label">
-                          <span>{technology.name}</span>
-                          <span>{technology.value}%</span>
-                        </div>
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
 
-                        {/* Provide the percentage to screen readers. */}
+                  <h3 id={`toolkit-group-${index}`}>
+                    {group.title}
+                  </h3>
+                </header>
+
+                <ul
+                  className="toolkit-list"
+                  aria-label={`${group.title} skills`}
+                >
+                  {group.technologies.map((technology) => (
+                    <li key={technology.name}>
+                      <div className="toolkit-skill-label">
+                        <span>{technology.name}</span>
+
+                        <span className="toolkit-percentage">
+                          {technology.value}%
+                        </span>
+                      </div>
+
+                      <div
+                        className="toolkit-track"
+                        role="progressbar"
+                        aria-label={`${technology.name} confidence`}
+                        aria-describedby="skills-assessment-note"
+                        aria-valuenow={technology.value}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
                         <div
-                          className="skill-meter-track"
-                          role="progressbar"
-                          aria-label={`${technology.name} confidence`}
-                          aria-valuenow={technology.value}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                        >
-                          {/* Set the visible bar width. */}
-                          <div
-                            className="skill-meter-fill"
-                            style={{
-                              width: `${technology.value}%`,
-                            }}
-                          ></div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              </div>
+                          className="toolkit-fill"
+                          style={{
+                            width: `${technology.value}%`,
+                          }}
+                        ></div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Shared contact card */}
       <HomeContact />
     </div>
   )
