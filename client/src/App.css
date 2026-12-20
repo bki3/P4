@@ -9,14 +9,14 @@
    - Buttons: navy/white, with sky blue hover and navy text.
    - Home hero primary action: sky blue/navy for visibility.
    - Cards: 24px corners; rectangular buttons: 14px corners.
-   - Education feature cards: red header, cream details, serif title.
+   - Education feature cards: navy header, ice blue details, serif title.
    - Footer: brand, copyright/privacy group, circular social icons.
 
    HOW TO EDIT
    1. Change the shared colors and radii in :root below.
    2. Use the numbered contents list to locate a component.
    3. Edit a component's existing rule instead of appending a fix.
-   4. Sections 28–33 contain final compatibility and design rules.
+   4. Sections 28 onward contain compatibility and updated design rules.
    5. Check desktop, tablet and phone layouts after changing sizes.
 
    DEPENDENCIES AND SCOPE
@@ -143,6 +143,9 @@ section[aria-labelledby="home-skills-title"] .card-text,
    31. Footer privacy alignment
    32. Compact skills grid and older education cards
    33. Education feature cards
+   34. Numbered technical skills cards
+   35. Compact About page cards
+   36. Homepage introduction, development cards and contact banner
 
    Bootstrap provides containers, rows, and columns.
    portfolio.css supplies the original site styles.
@@ -2371,7 +2374,6 @@ main .page-banner h1,
 }
 
 
-
 /* Consistent page and section backgrounds */
 body,
 main,
@@ -2400,7 +2402,6 @@ section[aria-labelledby="home-skills-title"] .card-body {
 section[aria-labelledby="home-skills-title"] .card {
   box-shadow: inset 0 3px 0 var(--color-sky);
 }
-
 
 
 /* ==================================================
@@ -2652,9 +2653,8 @@ section[aria-labelledby="home-skills-title"] .card {
 
 /* ==================================================
    33. EDUCATION FEATURE CARDS
-   Desktop: three cards beside each other.
-   Smaller screens: cards stack in one column.
-   Uses the existing website palette.
+   Navy headers, School labels and compact study details.
+   Three columns on desktop; one column on smaller screens.
    ================================================== */
 
 .skills-page .education-feature-list {
@@ -2666,7 +2666,6 @@ section[aria-labelledby="home-skills-title"] .card {
   margin: 0;
 }
 
-/* Shared card shell */
 .skills-page .education-feature-card {
   display: flex;
   flex-direction: column;
@@ -2676,20 +2675,24 @@ section[aria-labelledby="home-skills-title"] .card {
   background: var(--color-ice);
 }
 
-/* Navy header with rounded top corners */
 .skills-page .education-feature-header {
   flex-shrink: 0;
   padding: 24px;
   border-radius: 23px 23px 0 0;
   background: var(--color-navy);
+  display: flex;
+  align-items: flex-start;
+  min-height: 140px;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: center;
 }
 
-/* Small sky blue label and decorative line */
 .skills-page .education-feature-eyebrow {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   color: var(--color-sky);
   font-size: 0.65rem;
   font-weight: 700;
@@ -2704,46 +2707,44 @@ section[aria-labelledby="home-skills-title"] .card {
   width: 20px;
   height: 2px;
   background: currentColor;
+  display: none;
 }
 
-/* Large serif school name */
 .skills-page .education-feature-header h3 {
   margin: 0;
   color: var(--color-white);
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.5rem, 2.1vw, 2rem);
+  font-size: clamp(1.3rem, 1.7vw, 1.65rem);
   font-weight: 700;
-  line-height: 1.12;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   overflow-wrap: break-word;
 }
 
-/* Details panel */
 .skills-page .education-feature-body {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding: 24px;
+  padding: 22px;
 }
 
 .skills-page .education-feature-details {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
 }
 
 .skills-page .education-feature-label {
   margin: 0 0 10px;
   color: var(--color-slate);
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   font-weight: 700;
   line-height: 1.5;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-/* Major, minor and degree */
 .skills-page .education-feature-fields {
   display: grid;
   gap: 8px;
@@ -2752,14 +2753,14 @@ section[aria-labelledby="home-skills-title"] .card {
 
 .skills-page .education-feature-fields > div {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr);
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
 }
 
 .skills-page .education-feature-fields dt {
   color: var(--color-slate);
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   font-weight: 700;
   line-height: 1.5;
   letter-spacing: 0.06em;
@@ -2770,109 +2771,42 @@ section[aria-labelledby="home-skills-title"] .card {
   min-width: 0;
   margin: 0;
   color: var(--color-navy);
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 600;
   line-height: 1.5;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .skills-page .education-feature-date {
   margin: 0;
   color: var(--color-navy);
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
-/* Description separated by a subtle divider */
 .skills-page .education-feature-description {
   margin: 24px 0 0;
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--color-border);
   color: var(--color-slate);
-  font-size: 0.85rem;
-  line-height: 1.7;
+  font-size: 0.8rem;
+  line-height: 1.6;
   text-align: left;
-}
-
-/* Stack cards before their content becomes cramped */
-@media (max-width: 991px) {
-  .skills-page .education-feature-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* On wide desktops, place graduation beside study details */
-@media (min-width: 1200px) {
-  .skills-page .education-feature-details {
-    grid-template-columns:
-      minmax(0, 1.5fr)
-      minmax(0, 1fr);
-    gap: 16px;
-  }
-}
-/* Compact education cards */
-.skills-page .education-feature-header {
-  display: flex;
-  align-items: center;
-  min-height: 140px;
-  padding: 24px;
-  box-sizing: border-box;
-}
-
-.skills-page .education-feature-header h3 {
-  font-size: clamp(1.3rem, 1.7vw, 1.65rem);
-  line-height: 1.2;
-}
-
-.skills-page .education-feature-body {
-  padding: 22px;
-}
-
-/* Give the study details more room than the date */
-.skills-page .education-feature-details {
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px;
-}
-
-.skills-page .education-feature-label {
-  font-size: 0.6rem;
-  letter-spacing: 0.04em;
-}
-
-.skills-page .education-feature-fields > div {
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 8px;
-}
-
-.skills-page .education-feature-fields dt {
-  font-size: 0.6rem;
-}
-
-.skills-page .education-feature-fields dd {
-  font-size: 0.85rem;
-  line-height: 1.5;
-  overflow-wrap: normal;
-  word-break: normal;
+  margin-top: 20px;
 }
 
 .skills-page .education-feature-graduation {
   max-width: 110px;
 }
 
-.skills-page .education-feature-date {
-  font-size: 0.95rem;
-  line-height: 1.5;
+@media (max-width: 991px) {
+  .skills-page .education-feature-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-.skills-page .education-feature-description {
-  margin-top: 20px;
-  padding-top: 16px;
-  font-size: 0.8rem;
-  line-height: 1.6;
-}
-
-/* Stack details when the screen becomes narrow */
 @media (max-width: 575px) {
   .skills-page .education-feature-header {
     min-height: auto;
@@ -2886,21 +2820,9 @@ section[aria-labelledby="home-skills-title"] .card {
     max-width: none;
   }
 }
-.skills-page .education-feature-header {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-}
 
-.skills-page .education-feature-eyebrow {
-  margin-bottom: 12px;
-}
-
-.skills-page .education-feature-eyebrow::before {
-  display: none;
-}
 /* ==================================================
-   TECHNICAL SKILLS — COMPACT NUMBERED CARDS
+   34. TECHNICAL SKILLS — COMPACT NUMBERED CARDS
    Uses the existing navy, sky blue and ice blue palette.
    ================================================== */
 
@@ -2958,28 +2880,23 @@ section[aria-labelledby="home-skills-title"] .card {
   line-height: 1.6;
 }
 
-/* Small explanation beside the heading */
+/* Plain-text explanation beside the heading */
 .skills-page .toolkit-assessment {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 340px;
+  display: block;
+  max-width: none;
   margin: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: var(--color-white);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--color-slate);
   font-size: 0.75rem;
   line-height: 1.5;
+  box-shadow: none;
 }
 
 .skills-page .toolkit-assessment::before {
-  content: '';
-  flex-shrink: 0;
-  width: 14px;
-  height: 3px;
-  background: var(--color-sky);
+  display: none;
 }
 
 /* Three columns; each card fits its content */
@@ -3109,21 +3026,457 @@ section[aria-labelledby="home-skills-title"] .card {
     gap: 20px;
   }
 
-  .skills-page .toolkit-assessment {
-    max-width: 100%;
+}
+
+
+/* =========================================
+   35. ABOUT PAGE: COMPACT EDUCATION CARDS
+   ========================================= */
+
+.about-page .about-school-card {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  min-height: 0;
+}
+
+.about-page .about-school-photo,
+.about-page .about-school-placeholder {
+  width: 88px;
+  height: 88px;
+  border-radius: 14px;
+}
+
+.about-page .about-school-photo {
+  display: block;
+  object-fit: cover;
+}
+
+.about-page .about-school-placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 1.75rem;
+}
+
+.about-page .about-school-info {
+  min-width: 0;
+}
+
+.about-page .about-school-info h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.about-page .about-school-info p {
+  margin: 0 0 5px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.about-page .about-school-info p:last-child {
+  margin-bottom: 0;
+}
+
+.about-page .about-school-list {
+  gap: 14px;
+}
+
+/* =========================================
+   ABOUT PAGE: COMPACT EXPERIENCE CARDS
+   ========================================= */
+
+.about-page .about-experience-card {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  min-height: 0;
+}
+
+.about-page .about-company-logo {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  padding-right: 18px;
+  border-right: 1px solid var(--color-border);
+}
+
+.about-page .about-company-logo img {
+  display: block;
+  width: 100%;
+  height: 48px;
+  object-fit: contain;
+}
+
+.about-page .about-experience-info {
+  min-width: 0;
+}
+
+.about-page .about-experience-info h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.about-page .about-experience-info p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.about-page .about-experience-info .about-date {
+  margin-top: 5px;
+}
+
+.about-page .about-timeline > li {
+  padding-bottom: 16px;
+}
+
+.about-page .about-timeline > li:last-child {
+  padding-bottom: 0;
+}
+
+/* =========================================
+   SMALL SCREENS
+   ========================================= */
+
+@media (max-width: 575px) {
+  .about-page .about-school-card {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .about-page .about-school-photo,
+  .about-page .about-school-placeholder {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+  }
+
+  .about-page .about-experience-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .about-page .about-company-logo {
+    min-height: 48px;
+    padding-right: 12px;
+  }
+
+  .about-page .about-company-logo img {
+    height: 38px;
   }
 }
-.skills-page .toolkit-assessment {
+/* =========================================
+   36. HOMEPAGE INTRODUCTION
+   ========================================= */
+
+#about-freelancer.home-intro {
+  padding: 64px 0;
+  background: var(--color-ice) !important;
+}
+
+.home-intro-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.home-intro-content {
+  min-width: 0;
+}
+
+.home-intro-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  color: var(--color-navy);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.home-intro-eyebrow::before {
+  content: "";
+  width: 20px;
+  height: 3px;
+  background: var(--color-sky);
+}
+
+#about-freelancer.home-intro h2 {
+  margin: 0 0 18px;
+  color: var(--color-navy);
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: none;
+}
+
+#about-freelancer.home-intro p {
+  color: var(--color-slate);
+  text-align: left;
+}
+
+.home-intro-description {
+  max-width: 580px;
+  margin: 0 0 24px;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.home-highlight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.home-highlight-card {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-white);
+}
+
+.home-highlight-card h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--color-navy);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.home-highlight-card h3 i {
+  flex-shrink: 0;
+}
+
+#about-freelancer .home-highlight-card p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.home-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.home-intro-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 12px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-intro-actions .home-intro-primary {
+  border-color: var(--color-navy);
+  background: var(--color-navy);
+  color: var(--color-white);
+}
+
+.home-intro-actions .home-intro-secondary {
+  background: var(--color-white);
+  color: var(--color-navy);
+}
+
+.home-intro-actions a:hover {
+  border-color: var(--color-sky);
+  background: var(--color-sky);
+  color: var(--color-navy);
+}
+
+.home-intro-actions a:focus-visible,
+.home-contact-banner .home-contact-button:focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 4px;
+}
+
+.home-intro-portrait {
+  align-self: center;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+}
+
+.home-intro-portrait img {
   display: block;
-  max-width: none;
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+/* =========================================
+   HOMEPAGE DEVELOPMENT CARDS
+   ========================================= */
+
+section.home-development {
+  padding: 48px 0;
+  background: var(--color-white) !important;
+}
+
+.home-development h2 {
+  margin: 0 0 24px;
+  padding-left: 14px;
+  border-left: 4px solid var(--color-sky);
+  color: var(--color-navy);
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.home-development-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.home-development-card {
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-ice);
+}
+
+.home-development-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  color: var(--color-navy);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.home-development-number {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 6px;
+  background: var(--color-sky);
+  color: var(--color-navy);
+  font-size: 0.7rem;
+}
+
+.home-development-card p {
+  margin: 0;
+  color: var(--color-slate);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-align: left;
+}
+
+/* =========================================
+   HOMEPAGE CONTACT BANNER
+   ========================================= */
+
+section.home-contact.home-contact-banner {
+  margin: 0;
+  padding: 32px 0;
+  background: var(--color-navy) !important;
+}
+
+.home-contact-banner .home-contact-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: transparent;
+  background: transparent !important;
   box-shadow: none;
 }
 
-.skills-page .toolkit-assessment::before {
-  display: none;
+.home-contact-banner .home-contact-card h2 {
+  margin: 0 0 8px;
+  color: var(--color-white);
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  line-height: 1.25;
+}
+
+.home-contact-banner .home-contact-card p {
+  margin: 0;
+  color: var(--color-ice);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.home-contact-banner .home-contact-button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 12px 20px;
+  border: 1px solid var(--color-sky);
+  border-radius: 14px;
+  background: var(--color-sky);
+  color: var(--color-navy);
+  font-size: 0.875rem;
+}
+
+.home-contact-banner .home-contact-button:hover {
+  border-color: var(--color-white);
+  background: var(--color-white);
+  color: var(--color-navy);
+}
+
+/* =========================================
+   TABLET AND MOBILE
+   ========================================= */
+
+@media (max-width: 991px) {
+  .home-intro-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .home-intro-portrait {
+    width: min(100%, 360px);
+    justify-self: center;
+  }
+}
+
+@media (max-width: 575px) {
+  #about-freelancer.home-intro {
+    padding: 40px 0;
+  }
+
+  .home-highlight-grid,
+  .home-development-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  section.home-development {
+    padding: 36px 0;
+  }
+
+  .home-contact-banner .home-contact-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
 }

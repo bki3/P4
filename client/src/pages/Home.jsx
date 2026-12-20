@@ -42,9 +42,9 @@ function Home() {
         </div>
       </section>
 
-      <HomeSkills />
       <HomeAbout />
-      <HomeContact />
+      <HomeSkills />
+      <HomeContact variant="banner" />
     </>
   )
 }

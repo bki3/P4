@@ -12,28 +12,40 @@ const skills = [
   {
     title: 'React',
     description:
-      'I build interactive interfaces with React and Next.js, using Node.js for the backend and MongoDB to store and manage data.',
+      'I build interfaces with React and Next.js, supported by Node.js and MongoDB.',
   },
 ]
 
 function HomeSkills() {
   return (
-    <section className="bg-light py-5" aria-labelledby="home-skills-title">
+    <section
+      className="home-development"
+      aria-labelledby="home-skills-title"
+    >
       <div className="container">
-        <h2 id="home-skills-title" className="text-center mb-5">
-          My Skills
+        <h2 id="home-skills-title">
+          Full-Stack Web Application Development
         </h2>
 
-        <div className="row g-4">
-          {skills.map((skill) => (
-            <div className="col-md-4" key={skill.title}>
-              <div className="card h-100">
-                <div className="card-body">
-                  <h3 className="h5 card-title fw-bold">{skill.title}</h3>
-                  <p className="card-text">{skill.description}</p>
-                </div>
-              </div>
-            </div>
+        <div className="home-development-grid">
+          {skills.map((skill, index) => (
+            <article
+              className="home-development-card"
+              key={skill.title}
+            >
+              <h3>
+                <span
+                  className="home-development-number"
+                  aria-hidden="true"
+                >
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+
+                {skill.title}
+              </h3>
+
+              <p>{skill.description}</p>
+            </article>
           ))}
         </div>
       </div>

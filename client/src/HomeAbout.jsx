@@ -1,91 +1,98 @@
 import { Link } from 'react-router-dom'
 
 const highlights = [
-    {
-        title: 'Academic Foundation',
-        icon: 'bi-mortarboard',
-        description:
-            'Studied Bioanthropology at Abidjan University, exploring human behavior deeply.',
-    },
-    {
-        title: 'Tech Awakening',
-        icon: 'bi-code-slash',
-        description:
-            'Discovered my passion for coding at Essex County College, earning an associate degree in Computer Information Systems.',
-    },
-    {
-        title: 'Current Studies',
-        icon: 'bi-book',
-        description:
-            'Continuing my studies at NJIT while developing my skills in information systems and technology.',
-    },
-    {
-        title: 'My Strengths',
-        icon: 'bi-lightbulb',
-        description:
-            'Blending research, logic, and creativity to solve technology-centered problems.',
-    },
+  {
+    title: 'Academic Foundation',
+    icon: 'bi-mortarboard',
+    description:
+      'Earned a bachelor’s in Bioanthropology at Université Félix Houphouët-Boigny.',
+  },
+  {
+    title: 'Tech Awakening',
+    icon: 'bi-code-slash',
+    description:
+      'Developed my coding skills at Essex County College, earning an A.S. in Computer Information Systems.',
+  },
+  {
+    title: 'Current Studies',
+    icon: 'bi-book',
+    description:
+      'Studying Information Systems at NJIT with an Information Technology minor.',
+  },
+  {
+    title: 'My Strengths',
+    icon: 'bi-lightbulb',
+    description:
+      'Combining research, logic, and creativity to build practical digital solutions.',
+  },
 ]
 
 function HomeAbout() {
-    return (
-        <section id="about-freelancer" aria-labelledby="home-about-title">
-            <div className="container">
-                <div className="row align-items-center">
-                    <div className="company-info col-12 col-lg-6">
-                        <h2 id="home-about-title" className="about-company-title">
-                            Hi! I’m Bi!
-                        </h2>
+  return (
+    <section
+      id="about-freelancer"
+      className="home-intro"
+      aria-labelledby="home-about-title"
+    >
+      <div className="container home-intro-layout">
+        <div className="home-intro-content">
+          <span className="home-intro-eyebrow">About Me</span>
 
-                        <p>
-                            I’m passionate about bridging human understanding and
-                            technology to build meaningful digital solutions.
-                        </p>
+          <h2 id="home-about-title">Hi! I’m Bi!</h2>
 
-                        <div className="row g-4 mt-3">
-                            {highlights.map((item) => (
-                                <div className="col-12 col-sm-6" key={item.title}>
-                                    <h3 className="home-about-heading">
-                                        <i
-                                            className={`bi ${item.icon} home-about-icon`}
-                                            aria-hidden="true"
-                                        ></i>
-                                        <span>{item.title}</span>
-                                    </h3>
+          <p className="home-intro-description">
+            I’m passionate about bridging human understanding and
+            technology to build meaningful digital solutions.
+          </p>
 
-                                    <p>{item.description}</p>
-                                </div>
-                            ))}
-                        </div>
+          <div className="home-highlight-grid">
+            {highlights.map((item) => (
+              <article
+                className="home-highlight-card"
+                key={item.title}
+              >
+                <h3>
+                  <i
+                    className={`bi ${item.icon}`}
+                    aria-hidden="true"
+                  ></i>
+                  {item.title}
+                </h3>
 
-                        <div className="about-actions">
-                            <Link className="about-button about-button-primary" to="/about">
-                                <i className="bi bi-person" aria-hidden="true"></i>
-                                <span>More About Me</span>
-                            </Link>
+                <p>{item.description}</p>
+              </article>
+            ))}
+          </div>
 
-                            <Link
-                                className="about-button about-button-outline"
-                                to="/services#resumes"
-                            >
-                                <i className="bi bi-file-earmark-person" aria-hidden="true"></i>
-                                <span>View My Resumes</span>
-                            </Link>
-                        </div>
-                    </div>
+          <div className="home-intro-actions">
+            <Link className="home-intro-primary" to="/about">
+              <i className="bi bi-person" aria-hidden="true"></i>
+              More About Me
+            </Link>
 
-                    <div className="col-12 col-lg-6 text-center mt-4 mt-lg-0">
-                        <img
-                            src="/image/freelancer-image_New_3.webp"
-                            alt="Illustrated portrait of Bi Irie in a blue suit"
-                            className="img-fluid rounded shadow"
-                            loading="lazy"
-                        />
-                    </div>
-                </div>
-            </div>
-        </section>
-    )
+            <Link
+              className="home-intro-secondary"
+              to="/services#resumes"
+            >
+              <i
+                className="bi bi-file-earmark-person"
+                aria-hidden="true"
+              ></i>
+              View My Resumes
+            </Link>
+          </div>
+        </div>
+
+        <div className="home-intro-portrait">
+          <img
+            src="/image/freelancer-image_New_3.webp"
+            alt="Illustrated portrait of Bi Irie in a blue suit"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </section>
+  )
 }
 
 export default HomeAbout
