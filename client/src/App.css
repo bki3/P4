@@ -3698,3 +3698,851 @@ section.home-contact.home-contact-banner {
     padding-right: 12px;
   }
 }
+/* =========================================
+   PROJECTS: GROUPED MOSAIC GALLERY
+   ========================================= */
+
+.project-collections {
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+.project-collection + .project-collection {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--color-border);
+}
+
+.project-collection-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.project-collection-heading h2 {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.project-collection-count {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--color-navy);
+  border-radius: 50%;
+  color: var(--color-navy);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.project-mosaic-rows {
+  display: grid;
+  gap: 20px;
+}
+
+/* Four projects:
+   large left, two stacked middle, large right. */
+.project-mosaic-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(140px, auto));
+  gap: 16px;
+}
+
+.project-mosaic-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--color-navy);
+}
+
+.project-mosaic-card:first-child {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.project-mosaic-card:nth-child(2) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.project-mosaic-card:nth-child(3) {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.project-mosaic-card:nth-child(4) {
+  grid-column: 3;
+  grid-row: 1 / 3;
+}
+
+.project-mosaic-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 14px;
+  color: var(--color-white);
+  text-decoration: none;
+}
+
+.project-mosaic-link:hover {
+  color: var(--color-white);
+}
+
+.project-mosaic-link:focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: -5px;
+  border-radius: 24px;
+}
+
+.project-mosaic-image {
+  overflow: hidden;
+  flex-shrink: 0;
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+  background: var(--color-ice);
+}
+
+.project-mosaic-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-mosaic-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 4px 4px;
+}
+
+.project-mosaic-content h3 {
+  margin: 0;
+  color: var(--color-white);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.project-mosaic-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-ice);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.project-mosaic-link:hover .project-mosaic-action {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.project-mosaic-placeholder {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--color-ice);
+  color: var(--color-navy);
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+/* Middle cards use a horizontal layout. */
+.project-mosaic-card:nth-child(2) .project-mosaic-link,
+.project-mosaic-card:nth-child(3) .project-mosaic-link {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+
+.project-mosaic-card:nth-child(2) .project-mosaic-image,
+.project-mosaic-card:nth-child(3) .project-mosaic-image {
+  width: 42%;
+  aspect-ratio: 1;
+}
+
+.project-mosaic-card:nth-child(2) .project-mosaic-content,
+.project-mosaic-card:nth-child(3) .project-mosaic-content {
+  padding: 0;
+}
+
+/* Three projects: one large left, two stacked right. */
+.project-mosaic-row-3 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Two projects: matching cards beside each other. */
+.project-mosaic-row-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto;
+}
+
+.project-mosaic-row-2 .project-mosaic-card,
+.project-mosaic-row-1 .project-mosaic-card {
+  grid-column: auto;
+  grid-row: auto;
+}
+
+.project-mosaic-row-2 .project-mosaic-card .project-mosaic-link {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.project-mosaic-row-2 .project-mosaic-card .project-mosaic-image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+
+.project-mosaic-row-2 .project-mosaic-card .project-mosaic-content {
+  padding: 14px 4px 4px;
+}
+
+/* One project: a single card with a comfortable maximum width. */
+.project-mosaic-row-1 {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  max-width: 520px;
+}
+
+.project-collection-empty {
+  margin: 0;
+  color: var(--color-slate);
+  font-size: 0.95rem;
+}
+
+/* Tablets: two equal columns. */
+@media (max-width: 991px) {
+  .project-mosaic-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .project-mosaic-row .project-mosaic-card {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .project-mosaic-row .project-mosaic-card .project-mosaic-link {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .project-mosaic-row .project-mosaic-card .project-mosaic-image {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+
+  .project-mosaic-row .project-mosaic-card .project-mosaic-content {
+    padding: 14px 4px 4px;
+  }
+
+  .project-mosaic-row-1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones: one card per row. */
+@media (max-width: 575px) {
+  .project-collections {
+    padding-top: 36px;
+    padding-bottom: 36px;
+  }
+
+  .project-mosaic-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-collection + .project-collection {
+    margin-top: 32px;
+    padding-top: 28px;
+  }
+}
+/* Compact project gallery matching the reference */
+.projects-page .project-collections {
+  max-width: 1200px;
+  padding-top: 32px;
+  padding-bottom: 32px;
+}
+
+.project-collection-heading {
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.project-collection-heading h2 {
+  font-size: 1.35rem;
+}
+
+.project-collection-count {
+  width: 26px;
+  height: 26px;
+  font-size: 0.75rem;
+}
+
+.project-collection + .project-collection {
+  margin-top: 28px;
+  padding-top: 28px;
+}
+
+/* Desktop: three columns, with two stacked middle cards */
+@media (min-width: 992px) {
+  .project-mosaic-row-4 {
+    height: 320px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .project-mosaic-row-4 .project-mosaic-card {
+    min-height: 0;
+    border-radius: 20px;
+  }
+
+  .project-mosaic-row-4 .project-mosaic-link {
+    box-sizing: border-box;
+    min-height: 0;
+    padding: 12px;
+  }
+
+  /* Large cards: compact landscape image above the title */
+  .project-mosaic-row-4 .project-mosaic-image {
+    height: 175px;
+    aspect-ratio: auto;
+    border-radius: 14px;
+  }
+
+  .project-mosaic-row-4 .project-mosaic-content {
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 12px 2px 0;
+  }
+
+  .project-mosaic-row-4 .project-mosaic-content h3 {
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .project-mosaic-row-4 .project-mosaic-action {
+    font-size: 0.75rem;
+  }
+
+  /* Middle cards: small image beside the title */
+  .project-mosaic-row-4
+    .project-mosaic-card:nth-child(2)
+    .project-mosaic-link,
+  .project-mosaic-row-4
+    .project-mosaic-card:nth-child(3)
+    .project-mosaic-link {
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .project-mosaic-row-4
+    .project-mosaic-card:nth-child(2)
+    .project-mosaic-image,
+  .project-mosaic-row-4
+    .project-mosaic-card:nth-child(3)
+    .project-mosaic-image {
+    width: 38%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .project-mosaic-row-4
+    .project-mosaic-card:nth-child(2)
+    .project-mosaic-content,
+  .project-mosaic-row-4
+    .project-mosaic-card:nth-child(3)
+    .project-mosaic-content {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .project-mosaic-row-4 .project-mosaic-placeholder {
+    padding: 2px 5px;
+    font-size: 0.6rem;
+  }
+}
+/* Remove project counts and section divider */
+.project-collection-count {
+  display: none;
+}
+
+.project-collection + .project-collection {
+  border-top: 0;
+  margin-top: 24px;
+  padding-top: 0;
+}
+
+/* Narrower gallery */
+.projects-page .project-collections {
+  max-width: 1000px;
+}
+
+.project-collection-heading {
+  margin-bottom: 12px;
+}
+
+.project-collection-heading h2 {
+  font-size: 1.15rem;
+}
+
+/* Smaller desktop cards */
+@media (min-width: 992px) {
+  .project-mosaic-row-4 {
+    height: 260px;
+    gap: 12px;
+  }
+
+  .project-mosaic-row-4 .project-mosaic-link {
+    padding: 10px;
+  }
+
+  .project-mosaic-row-4 .project-mosaic-image {
+    height: 135px;
+    border-radius: 12px;
+  }
+
+  .project-mosaic-row-4 .project-mosaic-content {
+    gap: 5px;
+    padding-top: 10px;
+  }
+
+  .project-mosaic-row-4 .project-mosaic-content h3 {
+    font-size: 0.85rem;
+  }
+
+  .project-mosaic-row-4 .project-mosaic-action {
+    font-size: 0.7rem;
+  }
+}
+/* =========================================
+   PROJECT ARTICLE: BLOG LAYOUT
+   ========================================= */
+
+/* One continuous background */
+.project-article-page.project-blog,
+.project-blog .project-article-header,
+.project-blog .project-article-body,
+.project-blog .project-article-body section {
+  background: var(--color-ice) !important;
+}
+
+/* Center the article and limit its reading width */
+.project-blog .project-article-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 800px;
+  margin-right: auto;
+  margin-left: auto;
+  padding-right: 24px;
+  padding-left: 24px;
+}
+
+.project-blog .project-article-header {
+  padding: 36px 0 24px;
+  border: 0;
+}
+
+/* Small breadcrumb navigation */
+.project-blog .project-article-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  color: var(--color-slate);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  list-style: none;
+}
+
+.project-blog .project-article-breadcrumb a {
+  color: var(--color-navy);
+  text-underline-offset: 3px;
+}
+
+/* Blog title and introduction */
+.project-blog .project-article-header h1 {
+  margin: 0 0 14px;
+  color: var(--color-navy);
+  font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.project-blog .project-article-subtitle {
+  margin: 0 0 20px;
+  color: var(--color-slate);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+/* Compact category, tags, date and reading time */
+.project-blog .project-article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  color: var(--color-slate);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  list-style: none;
+}
+
+.project-blog .project-article-meta > li {
+  margin: 0;
+}
+
+.project-blog .project-article-category {
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-navy);
+  color: var(--color-white);
+}
+
+.project-blog .project-article-tag {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-navy);
+}
+
+/* Smaller featured image */
+.project-blog .project-article-body {
+  padding-top: 0;
+  padding-bottom: 40px;
+}
+
+.project-blog .project-article-figure {
+  margin: 0 0 32px;
+}
+
+.project-blog .project-article-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 18px;
+}
+
+.project-blog .project-article-figure figcaption {
+  margin-top: 8px;
+  color: var(--color-slate);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* Comfortable article typography */
+.project-blog .project-article-section {
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+}
+
+.project-blog .project-article-section h2 {
+  margin: 0 0 12px;
+  color: var(--color-navy);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.project-blog .project-article-body p {
+  margin: 0 0 14px;
+  color: var(--color-slate);
+  font-size: 1rem;
+  line-height: 1.8;
+  text-align: left;
+}
+
+/* Simple feature list */
+.project-blog .project-article-features {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-blog .project-article-features li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--color-slate);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.project-blog .project-article-features i {
+  flex-shrink: 0;
+  color: var(--color-navy);
+}
+
+/* Technologies blend into the article background */
+.project-blog .project-article-tech {
+  height: 100%;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+.project-blog .project-article-tech > i {
+  color: var(--color-navy);
+  font-size: 1.25rem;
+}
+
+.project-blog .project-article-tech h3 {
+  margin: 8px 0 6px;
+  color: var(--color-navy);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.project-blog .project-article-tech p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* Keep the expandable development section */
+.project-blog .project-article-development {
+  margin: 0 0 28px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: transparent;
+}
+
+.project-blog .project-article-development summary {
+  color: var(--color-navy);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.project-blog .project-article-development > div {
+  padding-top: 18px;
+}
+
+.project-blog .project-article-development section {
+  margin: 0 0 20px;
+  padding: 0;
+}
+
+.project-blog .project-article-development section:last-child {
+  margin-bottom: 0;
+}
+
+.project-blog .project-article-development h3 {
+  margin: 0 0 8px;
+  color: var(--color-navy);
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+/* Project links and return navigation */
+.project-blog .project-article-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.project-blog .project-article-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 0.875rem;
+}
+
+.project-blog .project-article-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-navy);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.project-blog a:focus-visible,
+.project-blog summary:focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 4px;
+}
+
+/* Phone spacing */
+@media (max-width: 575px) {
+  .project-blog .project-article-container {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .project-blog .project-article-header {
+    padding-top: 28px;
+  }
+
+  .project-blog .project-article-subtitle {
+    font-size: 1rem;
+  }
+
+  .project-blog .project-article-figure img {
+    border-radius: 14px;
+  }
+}
+/* Navy technology cards */
+.project-blog .project-article-tech {
+  padding: 20px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--color-navy) !important;
+}
+
+.project-blog .project-article-tech > i {
+  color: var(--color-sky);
+}
+
+.project-blog .project-article-tech h3 {
+  color: var(--color-white);
+}
+
+.project-blog .project-article-tech p {
+  color: var(--color-ice);
+}
+
+/* Navy Development Process panel */
+.project-blog .project-article-development {
+  border: 0;
+  background: var(--color-navy) !important;
+}
+
+.project-blog .project-article-development summary,
+.project-blog .project-article-development h3 {
+  color: var(--color-white);
+}
+
+.project-blog .project-article-development p {
+  color: var(--color-ice);
+}
+
+/* Keep expanded content navy too */
+.project-blog .project-article-development section {
+  background: transparent !important;
+}
+.project-blog .project-article-development summary,
+.project-blog .project-article-development summary:is(
+  :hover,
+  :focus,
+  :active
+),
+.project-blog .project-article-development[open] > summary {
+  background: var(--color-navy) !important;
+  color: var(--color-white) !important;
+}
+
+.project-blog .project-article-development summary:focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 4px;
+}
+/* Shared contact section colors */
+section.home-contact,
+.home-contact .home-contact-card {
+  background-color: var(--color-navy) !important;
+  border-color: var(--color-navy);
+}
+
+.home-contact .home-contact-card h2 {
+  color: var(--color-white);
+}
+
+.home-contact .home-contact-card p {
+  color: var(--color-ice);
+}
+
+.home-contact .home-contact-button {
+  background-color: var(--color-sky);
+  border-color: var(--color-sky);
+  color: var(--color-navy);
+}
+
+.home-contact .home-contact-button:hover {
+  background-color: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-navy);
+}
+section.home-contact,
+section.home-contact.home-contact-banner {
+  padding: 24px 0;
+  margin: 0;
+}
+
+.home-contact .home-contact-card {
+  min-height: 0;
+  padding: 0;
+  gap: 20px;
+}
+
+.home-contact .home-contact-card h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  line-height: 1.3;
+}
+
+.home-contact .home-contact-card p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.home-contact .home-contact-button {
+  min-height: 44px;
+  padding: 10px 18px;
+  font-size: 0.875rem;
+}
+/* Add at the end of client/src/App.css. */
+.contact-page .contact-email-revealed {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.contact-page .contact-email-hint {
+  margin: 20px 0;
+  color: var(--color-slate);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.contact-page .contact-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

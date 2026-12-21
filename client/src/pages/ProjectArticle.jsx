@@ -75,7 +75,7 @@ function ProjectArticle() {
   ].filter((link) => link.url)
 
   return (
-    <div className="project-article-page">
+    <div className="project-article-page project-blog">
       {/* Article introduction and navigation. */}
       <header className="project-article-header">
         <div className="container project-article-container">

@@ -4,6 +4,73 @@ import PageBanner from '../PageBanner.jsx'
 import HomeContact from '../HomeContact.jsx'
 import { projects } from '../data/projects.js'
 
+// Temporary grouping for the design preview.
+// Move an ID between these lists to change its section.
+// Each project should appear in only one list.
+const projectSections = [
+  {
+    id: 'school-projects',
+    title: 'School Projects',
+    projectIds: [2, 3, 4, 7],
+  },
+  {
+    id: 'personal-projects',
+    title: 'Personal Projects',
+    projectIds: [1, 5, 6, 8],
+  },
+]
+
+// Build rows containing up to four projects.
+function createRows(items) {
+  const rows = []
+
+  for (let index = 0; index < items.length; index += 4) {
+    rows.push(items.slice(index, index + 4))
+  }
+
+  return rows
+}
+
+function ProjectCard({ project }) {
+  const isPlaceholder = project.category === 'Sample Project'
+
+  return (
+    <article className="project-mosaic-card">
+      <Link
+        className="project-mosaic-link"
+        to={`/projects/${project.id}`}
+      >
+        <div className="project-mosaic-image">
+          <img
+            src={project.featuredImage}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+
+        <div className="project-mosaic-content">
+          {isPlaceholder && (
+            <span className="project-mosaic-placeholder">
+              Placeholder
+            </span>
+          )}
+
+          <h3>{project.title}</h3>
+
+          <span className="project-mosaic-action">
+            View Project
+            <i
+              className="bi bi-arrow-up-right"
+              aria-hidden="true"
+            ></i>
+          </span>
+        </div>
+      </Link>
+    </article>
+  )
+}
+
 function Projects() {
   return (
     <div className="projects-page">
@@ -14,79 +81,61 @@ function Projects() {
         buttonLink="/services#resumes"
       />
 
-      <section
-        className="projects-gallery"
-        aria-labelledby="projects-title"
-      >
-        <div className="container">
-          <header className="projects-gallery-heading">
-            <span className="projects-eyebrow">MY WORK</span>
+      <div className="container project-collections">
+        {projectSections.map((section) => {
+          // Keep the order specified in projectIds.
+          const sectionProjects = section.projectIds
+            .map((id) =>
+              projects.find((project) => project.id === id),
+            )
+            .filter(Boolean)
 
-            <h2 id="projects-title">Projects</h2>
+          const rows = createRows(sectionProjects)
 
-            <p>
-              A collection of my coursework and personal projects.
-            </p>
-          </header>
+          return (
+            <section
+              className="project-collection"
+              aria-labelledby={`${section.id}-title`}
+              key={section.id}
+            >
+              <header className="project-collection-heading">
+                <h2 id={`${section.id}-title`}>
+                  {section.title}
+                </h2>
 
-          <div className="row g-4">
-            {projects.map((project) => (
-              <div
-                className="col-12 col-md-6 col-lg-4"
-                key={project.id}
-              >
-                <article className="project-preview-card">
-                  <div className="project-preview-image">
-                    <img
-                      src={project.featuredImage}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
+                <span
+                  className="project-collection-count"
+                  aria-label={`${sectionProjects.length} projects`}
+                >
+                  {sectionProjects.length}
+                </span>
+              </header>
 
-                  <div className="project-preview-content">
-                    <span className="project-preview-category">
-                      {project.category}
-                    </span>
-
-                    <h3>
-                      <Link to={`/projects/${project.id}`}>
-                        {project.title}
-                      </Link>
-                    </h3>
-
-                    <p>{project.subtitle}</p>
-
-                    {project.tags.length > 0 && (
-                      <ul
-                        className="project-preview-tags"
-                        aria-label={`${project.title} technologies`}
-                      >
-                        {project.tags.map((tag) => (
-                          <li key={tag}>{tag}</li>
-                        ))}
-                      </ul>
-                    )}
-
-                    <Link
-                      className="project-preview-link"
-                      to={`/projects/${project.id}`}
-                      aria-label={`View ${project.title}`}
+              {rows.length > 0 ? (
+                <div className="project-mosaic-rows">
+                  {rows.map((row) => (
+                    <div
+                      className={`project-mosaic-row project-mosaic-row-${row.length}`}
+                      key={row[0].id}
                     >
-                      View Project
-                      <i
-                        className="bi bi-arrow-up-right"
-                        aria-hidden="true"
-                      ></i>
-                    </Link>
-                  </div>
-                </article>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+                      {row.map((project) => (
+                        <ProjectCard
+                          project={project}
+                          key={project.id}
+                        />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="project-collection-empty">
+                  Projects will appear here soon.
+                </p>
+              )}
+            </section>
+          )
+        })}
+      </div>
 
       <HomeContact />
     </div>

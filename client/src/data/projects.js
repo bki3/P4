@@ -2,7 +2,7 @@ import originalData from './projectsData.json'
 
 // Keep the original two articles and add four sample records.
 // Later, the backend will provide these records instead.
-export const projects = Array.from({ length: 6 }, (_, index) => {
+export const projects = Array.from({ length: 8 }, (_, index) => {
   const id = index + 1
   const original = originalData.projects.find(
     (project) => project.id === id,

@@ -2,11 +2,9 @@ import { useRef, useState } from 'react'
 import PageBanner from '../PageBanner.jsx'
 
 // ==================================================
-// 1. PUBLIC CONTACT INFORMATION
-// The email link remains available beside the form.
+// 1. PUBLIC SOCIAL LINKS
+// The backend returns the email only after saving a message.
 // ==================================================
-
-const contactEmail = 'bki@njit.edu'
 
 const socialLinks = [
   {
@@ -24,6 +22,11 @@ const socialLinks = [
     icon: 'bi-twitter-x',
     url: 'https://x.com/bki_dev',
   },
+  {
+    title: 'Text me',
+    icon: 'bi-whatsapp',
+    url: 'https://wa.me/18629264983',
+  },
 ]
 
 // ==================================================
@@ -34,6 +37,7 @@ function Contact() {
   // State controls the button and submission feedback.
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [feedback, setFeedback] = useState(null)
+  const [contactEmail, setContactEmail] = useState(null)
 
   // Prevent simultaneous requests from repeated clicks.
   const submittingRef = useRef(false)
@@ -86,7 +90,7 @@ function Contact() {
       // Avoid crashing if the server returns a non-JSON response.
       const result = await response.json().catch(() => null)
 
-      if (!response.ok) {
+      if (response.status !== 201 || result?.accepted !== true) {
         setFeedback({
           type: 'error',
           message:
@@ -94,6 +98,11 @@ function Contact() {
             'Your message could not be saved. Please try again.',
         })
         return
+      }
+
+      // Reveal only the address returned by the accepted submission.
+      if (typeof result.contactEmail === 'string') {
+        setContactEmail(result.contactEmail)
       }
 
       setFeedback({
@@ -145,31 +154,29 @@ function Contact() {
                 or a question, I’d be happy to hear from you.
               </p>
 
-              {/* Optional direct email link. */}
-              <a
-                className="contact-email-card"
-                href={`mailto:${contactEmail}`}
-              >
-                <span className="contact-email-icon">
-                  <i
-                    className="bi bi-envelope"
-                    aria-hidden="true"
-                  ></i>
-                </span>
+              {/* The email address is absent until the API accepts a message. */}
+              <div aria-live="polite" aria-atomic="true">
+                {contactEmail ? (
+                  <a
+                    className="contact-email-card contact-email-revealed"
+                    href={`mailto:${contactEmail}`}
+                  >
+                    <span className="contact-email-icon">
+                      <i className="bi bi-envelope" aria-hidden="true"></i>
+                    </span>
 
-                <span className="contact-email-details">
-                  <span className="contact-email-label">
-                    Email me
-                  </span>
-
-                  <span>{contactEmail}</span>
-                </span>
-
-                <i
-                  className="bi bi-arrow-up-right"
-                  aria-hidden="true"
-                ></i>
-              </a>
+                    <span className="contact-email-details">
+                      <span className="contact-email-label">Email me</span>
+                      <span>{contactEmail}</span>
+                    </span>
+                  </a>
+                ) : (
+                  <p className="contact-email-hint">
+                    Send a message using the form. My email address will
+                    appear here once your message is received.
+                  </p>
+                )}
+              </div>
 
               <h3 className="contact-social-title">
                 Find me online
@@ -180,6 +187,7 @@ function Contact() {
                   <li key={social.title}>
                     <a
                       href={social.url}
+                      aria-label={`${social.title} (opens in a new tab)`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
