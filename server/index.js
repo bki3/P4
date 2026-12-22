@@ -5,6 +5,7 @@
 const path = require('node:path')
 const express = require('express')
 const { MongoClient } = require('mongodb')
+const createAdminRouter = require('./adminAuth.js')
 
 // Read private settings from server/.env.
 require('dotenv').config({
@@ -18,7 +19,7 @@ require('dotenv').config({
 const app = express()
 const port = Number(process.env.PORT || 5001)
 
-// This address is returned only after a message is saved.
+// Return this address only after saving a contact message.
 const contactReplyEmail =
   process.env.CONTACT_REPLY_EMAIL || 'bki@njit.edu'
 
@@ -31,6 +32,7 @@ app.use(express.json({ limit: '100kb' }))
 async function startServer() {
   const uri = process.env.MONGODB_URI
   const databaseName = process.env.MONGODB_DB
+  const sessionSecret = process.env.SESSION_SECRET
 
   if (!uri || !databaseName) {
     console.error(
@@ -41,10 +43,19 @@ async function startServer() {
     return
   }
 
+  if (!sessionSecret || sessionSecret.length < 32) {
+    console.error(
+      'SESSION_SECRET must contain at least 32 characters in server/.env.',
+    )
+
+    process.exitCode = 1
+    return
+  }
+
   let client
 
   try {
-    // Reuse one MongoDB client for all requests.
+    // Reuse one MongoDB client for the application.
     client = new MongoClient(uri, {
       serverSelectionTimeoutMS: 10000,
     })
@@ -53,7 +64,7 @@ async function startServer() {
 
     const database = client.db(databaseName)
 
-    // Confirm the database is available before accepting requests.
+    // Confirm the database responds before accepting requests.
     await database.command({ ping: 1 })
 
     app.locals.db = database
@@ -61,7 +72,19 @@ async function startServer() {
     console.log('MongoDB Atlas connected successfully.')
 
     // ==============================================
-    // 4. RECEIVE CONTACT MESSAGES
+    // 4. REGISTER PRIVATE ADMIN ROUTES
+    // Must appear before the final 404 handler.
+    // ==============================================
+
+    app.use(
+      '/api/admin',
+      await createAdminRouter({ client, database }),
+    )
+
+    console.log('Admin authentication routes loaded.')
+
+    // ==============================================
+    // 5. RECEIVE CONTACT MESSAGES
     // ==============================================
 
     app.post('/api/contact', async (req, res) => {
@@ -85,7 +108,6 @@ async function startServer() {
         })
       }
 
-      // Validate every field on the backend.
       const limits = {
         name: 100,
         email: 254,
@@ -95,6 +117,7 @@ async function startServer() {
 
       const submission = {}
 
+      // Validate and copy only the approved fields.
       for (const [field, maxLength] of Object.entries(limits)) {
         if (typeof body[field] !== 'string') {
           return res.status(400).json({
@@ -122,14 +145,13 @@ async function startServer() {
       }
 
       try {
-        // Visitors cannot set the status or creation date.
         await database.collection('contactMessages').insertOne({
           ...submission,
           status: 'unread',
           createdAt: new Date(),
         })
 
-        // Reveal the reply email only after MongoDB saves the message.
+        // Reveal the email only after MongoDB saves the message.
         return res.status(201).json({
           accepted: true,
           contactEmail: contactReplyEmail,
@@ -146,7 +168,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 5. HEALTH CHECK
+    // 6. HEALTH CHECK
     // ==============================================
 
     app.get('/api/health', async (req, res) => {
@@ -169,7 +191,8 @@ async function startServer() {
     })
 
     // ==============================================
-    // 6. UNKNOWN ROUTES
+    // 7. UNKNOWN ROUTES
+    // Keep this after all registered API routes.
     // ==============================================
 
     app.use((req, res) => {
@@ -179,7 +202,36 @@ async function startServer() {
     })
 
     // ==============================================
-    // 7. START THE LOCAL DEVELOPMENT SERVER
+    // 8. HANDLE REQUEST ERRORS
+    // ==============================================
+
+    app.use((error, req, res, next) => {
+      if (res.headersSent) {
+        return next(error)
+      }
+
+      // Return JSON for malformed or oversized request bodies.
+      if (error.type === 'entity.parse.failed') {
+        return res.status(400).json({
+          message: 'Invalid JSON request.',
+        })
+      }
+
+      if (error.type === 'entity.too.large') {
+        return res.status(413).json({
+          message: 'The request is too large.',
+        })
+      }
+
+      console.error('An API request failed.')
+
+      return res.status(500).json({
+        message: 'An unexpected server error occurred.',
+      })
+    })
+
+    // ==============================================
+    // 9. START THE LOCAL DEVELOPMENT SERVER
     // ==============================================
 
     const server = app.listen(port, '127.0.0.1', () => {
@@ -198,26 +250,40 @@ async function startServer() {
       process.exitCode = 1
     })
 
-    // Close connections when you stop the server.
+    // ==============================================
+    // 10. CLOSE CONNECTIONS WHEN STOPPING
+    // ==============================================
+
+    let isShuttingDown = false
+
     function shutdown() {
+      if (isShuttingDown) return
+
+      isShuttingDown = true
+
       server.close(async () => {
-        await client.close()
-        process.exit(0)
+        try {
+          await client.close()
+          process.exit(0)
+        } catch {
+          console.error('Could not close the database connection.')
+          process.exit(1)
+        }
       })
     }
 
     process.once('SIGINT', shutdown)
     process.once('SIGTERM', shutdown)
   } catch (error) {
-    // Never print the private database connection string.
+    // Do not print credentials, connection strings or session secrets.
     console.error(
-      'MongoDB connection failed:',
+      'Backend startup failed:',
       error.name,
       error.code || '',
     )
 
     console.error(
-      'Check your .env settings and Atlas IP access list.',
+      'Check MongoDB access, SESSION_SECRET and the admin authentication setup.',
     )
 
     if (client) {

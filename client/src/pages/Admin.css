@@ -1,0 +1,202 @@
+/* =========================================
+   1. ADMIN PAGE LAYOUT
+   ========================================= */
+
+main.admin-layout {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background: var(--color-ice);
+}
+
+.admin-shell {
+  box-sizing: border-box;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+  color: var(--color-navy);
+}
+
+/* =========================================
+   2. ADMIN HEADER
+   ========================================= */
+
+.admin-topbar,
+.admin-dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.admin-topbar {
+  margin-bottom: 40px;
+}
+
+.admin-shell .admin-brand {
+  color: var(--color-navy);
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-shell .admin-public-link {
+  color: var(--color-navy);
+  font-size: 0.875rem;
+  text-underline-offset: 4px;
+}
+
+/* =========================================
+   3. LOGIN AND DASHBOARD CARDS
+   ========================================= */
+
+.admin-shell .admin-card {
+  box-sizing: border-box;
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--color-white) !important;
+}
+
+.admin-shell .admin-login-card {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.admin-shell .admin-eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-shell h1 {
+  margin: 0 0 12px;
+  color: var(--color-navy);
+  font-size: clamp(1.7rem, 4vw, 2rem);
+  line-height: 1.2;
+}
+
+.admin-shell p {
+  margin: 0 0 18px;
+  color: var(--color-slate);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* =========================================
+   4. LOGIN FORM
+   ========================================= */
+
+.admin-shell .admin-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.admin-shell label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.admin-shell .admin-form > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-navy);
+  font: inherit;
+}
+
+.admin-shell .admin-password-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-weight: 400;
+}
+
+.admin-shell .admin-password-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-navy);
+}
+
+/* =========================================
+   5. BUTTONS AND KEYBOARD FOCUS
+   ========================================= */
+
+.admin-shell .admin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--color-navy);
+  border-radius: 14px;
+  background: var(--color-navy);
+  color: var(--color-white);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-shell .admin-button:hover:not(:disabled) {
+  border-color: var(--color-sky);
+  background: var(--color-sky);
+  color: var(--color-navy);
+}
+
+.admin-shell .admin-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.admin-shell :is(a, button, input):focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   6. FEEDBACK AND DASHBOARD NOTE
+   ========================================= */
+
+.admin-shell .admin-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.875rem;
+}
+
+.admin-shell .admin-workspace-note {
+  margin: 24px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* =========================================
+   7. MOBILE LAYOUT
+   ========================================= */
+
+@media (max-width: 575px) {
+  .admin-shell {
+    padding: 20px 16px 36px;
+  }
+
+  .admin-shell .admin-card {
+    padding: 22px;
+  }
+
+  .admin-topbar {
+    margin-bottom: 28px;
+  }
+}
