@@ -7,8 +7,8 @@ import {
   useLocation,
 } from 'react-router-dom'
 
-import './Admin.css'
 import MessageStatus from './MessageStatus.jsx'
+import './Admin.css'
 
 // ==================================================
 // 1. LOGIN FORM
@@ -87,7 +87,6 @@ function LoginForm({ onLogin }) {
       <span className="admin-eyebrow">Private workspace</span>
 
       <h1 id="admin-login-title">Admin login</h1>
-
       <p>Sign in to manage your portfolio.</p>
 
       <form
@@ -150,7 +149,7 @@ function LoginForm({ onLogin }) {
 }
 
 // ==================================================
-// 2. INITIAL ADMIN DASHBOARD
+// 2. CONTACT MESSAGES
 // ==================================================
 
 function MessageInbox({ onSessionExpired }) {
@@ -158,6 +157,7 @@ function MessageInbox({ onSessionExpired }) {
     status: 'loading',
     messages: [],
   })
+
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
@@ -171,6 +171,7 @@ function MessageInbox({ onSessionExpired }) {
           cache: 'no-store',
           signal: controller.signal,
         })
+
         const result = await response.json().catch(() => null)
 
         if (!active) return
@@ -184,10 +185,16 @@ function MessageInbox({ onSessionExpired }) {
           throw new Error('Unable to load messages.')
         }
 
-        setInbox({ status: 'ready', messages: result.messages })
+        setInbox({
+          status: 'ready',
+          messages: result.messages,
+        })
       } catch {
         if (active) {
-          setInbox({ status: 'error', messages: [] })
+          setInbox({
+            status: 'error',
+            messages: [],
+          })
         }
       }
     }
@@ -201,7 +208,11 @@ function MessageInbox({ onSessionExpired }) {
   }, [attempt, onSessionExpired])
 
   function refresh() {
-    setInbox({ status: 'loading', messages: [] })
+    setInbox({
+      status: 'loading',
+      messages: [],
+    })
+
     setAttempt((value) => value + 1)
   }
 
@@ -209,6 +220,7 @@ function MessageInbox({ onSessionExpired }) {
     <div className="admin-inbox admin-workspace-note">
       <div className="admin-dashboard-heading">
         <h2>Contact messages</h2>
+
         <button
           className="admin-button"
           type="button"
@@ -235,44 +247,60 @@ function MessageInbox({ onSessionExpired }) {
         <p>No contact messages yet.</p>
       )}
 
-      {inbox.status === 'ready' && inbox.messages.map((message) => {
-        const date = new Date(message.createdAt)
-        const validDate = Number.isFinite(date.getTime())
+      {inbox.status === 'ready' &&
+        inbox.messages.map((message) => {
+          const date = new Date(message.createdAt)
+          const validDate = Number.isFinite(date.getTime())
 
-        return (
-          <details className="admin-message" key={message.id}>
-            <summary>
-              <strong>{message.subject}</strong>
-                    {' — '}{message.name}
-                </summary>
+          return (
+            <details className="admin-message" key={message.id}>
+              <summary>
+                <strong>{message.subject}</strong>
+                {' — '}{message.name}
+              </summary>
 
-                <p><strong>From:</strong> {message.name}</p>
-                <p><strong>Email:</strong> {message.email}</p>
-                <MessageStatus
-                    key={`${message.id}:${message.status}`}
-                    id={message.id}
-                    status={message.status}
-                    onSessionExpired={onSessionExpired}
-                />
-
-                {validDate && (
-                    <p>
-                <strong>Received:</strong>{' '}
-                <time dateTime={date.toISOString()}>
-                  {date.toLocaleString()}
-                </time>
+              <p>
+                <strong>From:</strong> {message.name}
               </p>
-            )}
 
-            <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-              {message.message}
-            </p>
-          </details>
-        )
-      })}
+              <p>
+                <strong>Email:</strong> {message.email}
+              </p>
+
+              <MessageStatus
+                key={`${message.id}:${message.status}`}
+                id={message.id}
+                status={message.status}
+                onSessionExpired={onSessionExpired}
+              />
+
+              {validDate && (
+                <p>
+                  <strong>Received:</strong>{' '}
+                  <time dateTime={date.toISOString()}>
+                    {date.toLocaleString()}
+                  </time>
+                </p>
+              )}
+
+              <p
+                style={{
+                  whiteSpace: 'pre-wrap',
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {message.message}
+              </p>
+            </details>
+          )
+        })}
     </div>
   )
 }
+
+// ==================================================
+// 3. DASHBOARD AND SIDEBAR
+// ==================================================
 
 function Dashboard({ admin, onLogout }) {
   const [busy, setBusy] = useState(false)
@@ -300,7 +328,6 @@ function Dashboard({ admin, onLogout }) {
 
       const result = await response.json().catch(() => null)
 
-      // A 401 also means the session has already ended.
       if (
         response.status !== 401 &&
         (!response.ok || result?.authenticated !== false)
@@ -324,42 +351,73 @@ function Dashboard({ admin, onLogout }) {
   }
 
   return (
-    <section
-      className="admin-card"
-      aria-labelledby="admin-dashboard-title"
-    >
-      <div className="admin-dashboard-heading">
-        <div>
-          <span className="admin-eyebrow">Private workspace</span>
+    <div className="admin-workspace">
+      <aside className="admin-sidebar">
+        <p className="admin-sidebar-label">Portfolio CMS</p>
 
-          <h1 id="admin-dashboard-title">Dashboard</h1>
+        <nav aria-label="Admin navigation">
+          <Link
+            className="admin-nav-link is-active"
+            to="/admin"
+            aria-current="page"
+          >
+            <i className="bi bi-grid" aria-hidden="true"></i>
+            Dashboard
+          </Link>
 
-          <p>
-            Signed in as <strong>{admin.username}</strong>.
-          </p>
-        </div>
+          <a className="admin-nav-link" href="#admin-messages">
+            <i className="bi bi-envelope" aria-hidden="true"></i>
+            Messages
+          </a>
 
-        <button
-          className="admin-button"
-          type="button"
-          onClick={handleLogout}
-          disabled={busy}
+          <Link className="admin-nav-link" to="/">
+            <i className="bi bi-house" aria-hidden="true"></i>
+            View website
+          </Link>
+        </nav>
+      </aside>
+
+      <div className="admin-main">
+        <section
+          className="admin-card"
+          aria-labelledby="admin-dashboard-title"
         >
-          {busy ? 'Signing out…' : 'Sign out'}
-        </button>
-      </div>
+          <div className="admin-dashboard-heading">
+            <div>
+              <span className="admin-eyebrow">Private workspace</span>
 
-      <MessageInbox onSessionExpired={onLogout} />
+              <h1 id="admin-dashboard-title">Dashboard</h1>
 
-      <div role="alert" aria-atomic="true">
-        {error && <p className="admin-error">{error}</p>}
+              <p>
+                Signed in as <strong>{admin.username}</strong>.
+              </p>
+            </div>
+
+            <button
+              className="admin-button"
+              type="button"
+              onClick={handleLogout}
+              disabled={busy}
+            >
+              {busy ? 'Signing out…' : 'Sign out'}
+            </button>
+          </div>
+
+          <div role="alert" aria-atomic="true">
+            {error && <p className="admin-error">{error}</p>}
+          </div>
+
+          <div id="admin-messages">
+            <MessageInbox onSessionExpired={onLogout} />
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   )
 }
 
 // ==================================================
-// 3. SESSION CHECK AND ADMIN ROUTES
+// 4. SESSION CHECK AND ADMIN ROUTES
 // ==================================================
 
 function Admin() {
@@ -373,8 +431,6 @@ function Admin() {
 
   const [attempt, setAttempt] = useState(0)
 
-  // Ask the backend whether the browser has a valid session.
-  // Passwords and session tokens are never stored in localStorage.
   useEffect(() => {
     const controller = new AbortController()
     let active = true

@@ -13,14 +13,19 @@ main.admin-layout {
 
 .admin-shell {
   box-sizing: border-box;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 28px 24px 48px;
+  width: 100%;
+  min-height: 100vh;
   color: var(--color-navy);
 }
 
+.admin-shell *,
+.admin-shell *::before,
+.admin-shell *::after {
+  box-sizing: border-box;
+}
+
 /* =========================================
-   2. ADMIN HEADER
+   2. TOP BAR
    ========================================= */
 
 .admin-topbar,
@@ -29,17 +34,21 @@ main.admin-layout {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 16px;
 }
 
-.admin-topbar {
-  margin-bottom: 40px;
+.admin-shell .admin-topbar {
+  min-height: 76px;
+  margin: 0;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-white);
 }
 
 .admin-shell .admin-brand {
   color: var(--color-navy);
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-size: 1.3rem;
+  font-weight: 800;
   text-decoration: none;
 }
 
@@ -50,25 +59,90 @@ main.admin-layout {
 }
 
 /* =========================================
-   3. LOGIN AND DASHBOARD CARDS
+   3. SIDEBAR AND CONTENT
+   ========================================= */
+
+.admin-workspace {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: calc(100vh - 76px);
+}
+
+.admin-shell .admin-sidebar {
+  padding: 28px 16px;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-white);
+}
+
+.admin-sidebar nav {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-shell .admin-sidebar-label {
+  margin: 0 12px 16px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-shell .admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--color-slate);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-shell .admin-nav-link:hover {
+  background: var(--color-ice);
+  color: var(--color-navy);
+}
+
+.admin-shell .admin-nav-link.is-active {
+  background: var(--color-navy);
+  color: var(--color-white);
+}
+
+.admin-main {
+  min-width: 0;
+  width: 100%;
+  max-width: 1400px;
+  padding: 28px;
+}
+
+/* =========================================
+   4. CARDS AND TYPOGRAPHY
    ========================================= */
 
 .admin-shell .admin-card {
-  box-sizing: border-box;
-  padding: 28px;
+  min-width: 0;
+  padding: 24px;
   border: 1px solid var(--color-border);
-  border-radius: 24px;
+  border-radius: 18px;
   background: var(--color-white) !important;
 }
 
+.admin-shell > .admin-card {
+  max-width: 1000px;
+  margin: 28px auto;
+}
+
 .admin-shell .admin-login-card {
+  width: calc(100% - 32px);
   max-width: 440px;
-  margin: 0 auto;
+  margin: 48px auto;
 }
 
 .admin-shell .admin-eyebrow {
   display: block;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -76,21 +150,29 @@ main.admin-layout {
 }
 
 .admin-shell h1 {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   color: var(--color-navy);
-  font-size: clamp(1.7rem, 4vw, 2rem);
+  font-size: clamp(1.6rem, 3vw, 2rem);
   line-height: 1.2;
 }
 
+.admin-shell h2 {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
 .admin-shell p {
-  margin: 0 0 18px;
+  margin: 0 0 14px;
   color: var(--color-slate);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================
-   4. LOGIN FORM
+   5. LOGIN FORM
    ========================================= */
 
 .admin-shell .admin-form {
@@ -105,7 +187,6 @@ main.admin-layout {
 }
 
 .admin-shell .admin-form > input {
-  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   min-height: 46px;
@@ -125,14 +206,14 @@ main.admin-layout {
   font-weight: 400;
 }
 
-.admin-shell .admin-password-toggle input {
+.admin-password-toggle input {
   width: 16px;
   height: 16px;
   accent-color: var(--color-navy);
 }
 
 /* =========================================
-   5. BUTTONS AND KEYBOARD FOCUS
+   6. BUTTONS AND KEYBOARD FOCUS
    ========================================= */
 
 .admin-shell .admin-button {
@@ -140,13 +221,13 @@ main.admin-layout {
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 10px 20px;
+  padding: 10px 16px;
   border: 1px solid var(--color-navy);
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--color-navy);
   color: var(--color-white);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -162,41 +243,90 @@ main.admin-layout {
   cursor: wait;
 }
 
-.admin-shell :is(a, button, input):focus-visible {
+.admin-shell :is(a, button, input, summary):focus-visible {
   outline: 3px solid var(--color-sky);
   outline-offset: 3px;
 }
 
 /* =========================================
-   6. FEEDBACK AND DASHBOARD NOTE
+   7. CONTACT MESSAGES AND FEEDBACK
    ========================================= */
 
 .admin-shell .admin-error {
-  margin: 0;
+  margin: 10px 0;
   color: #b42318;
   font-size: 0.875rem;
 }
 
 .admin-shell .admin-workspace-note {
   margin: 24px 0 0;
-  padding-top: 20px;
+  padding-top: 24px;
   border-top: 1px solid var(--color-border);
 }
 
+.admin-inbox > .admin-dashboard-heading {
+  margin-bottom: 12px;
+}
+
+.admin-shell .admin-message {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-ice);
+}
+
+.admin-shell .admin-message > summary {
+  padding: 4px 0;
+  color: var(--color-navy);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.admin-message[open] > summary {
+  margin-bottom: 16px;
+}
+
+.admin-message-status {
+  margin-bottom: 16px;
+}
+
 /* =========================================
-   7. MOBILE LAYOUT
+   8. TABLET AND MOBILE LAYOUT
    ========================================= */
 
+@media (max-width: 767px) {
+  .admin-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-shell .admin-sidebar {
+    padding: 14px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .admin-sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-main {
+    padding: 20px 16px;
+  }
+}
+
 @media (max-width: 575px) {
-  .admin-shell {
-    padding: 20px 16px 36px;
+  .admin-shell .admin-topbar {
+    padding: 16px;
   }
 
   .admin-shell .admin-card {
-    padding: 22px;
+    padding: 20px;
   }
 
-  .admin-topbar {
-    margin-bottom: 28px;
+  .admin-shell .admin-login-card {
+    margin-top: 28px;
   }
 }
