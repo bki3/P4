@@ -8,6 +8,7 @@ import {
 } from 'react-router-dom'
 
 import './Admin.css'
+import MessageStatus from './MessageStatus.jsx'
 
 // ==================================================
 // 1. LOGIN FORM
@@ -242,15 +243,20 @@ function MessageInbox({ onSessionExpired }) {
           <details className="admin-message" key={message.id}>
             <summary>
               <strong>{message.subject}</strong>
-              {' — '}{message.name}
-            </summary>
+                    {' — '}{message.name}
+                </summary>
 
-            <p><strong>From:</strong> {message.name}</p>
-            <p><strong>Email:</strong> {message.email}</p>
-            <p><strong>Status:</strong> {message.status || 'unread'}</p>
+                <p><strong>From:</strong> {message.name}</p>
+                <p><strong>Email:</strong> {message.email}</p>
+                <MessageStatus
+                    key={`${message.id}:${message.status}`}
+                    id={message.id}
+                    status={message.status}
+                    onSessionExpired={onSessionExpired}
+                />
 
-            {validDate && (
-              <p>
+                {validDate && (
+                    <p>
                 <strong>Received:</strong>{' '}
                 <time dateTime={date.toISOString()}>
                   {date.toLocaleString()}

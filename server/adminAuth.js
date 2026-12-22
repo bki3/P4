@@ -394,6 +394,47 @@ async function createAdminRouter({ client, database, store }) {
             })
         }
     })
+      // Update a message status. Keep this after the login guard.
+  // PATCH /api/admin/messages/:id/status
+  router.patch('/messages/:id/status', async (req, res) => {
+    const { id } = req.params
+    const status = req.body?.status
+
+    if (!/^[a-f\d]{24}$/i.test(id)) {
+      return res.status(400).json({
+        message: 'Invalid message ID.',
+      })
+    }
+
+    if (status !== 'read' && status !== 'unread') {
+      return res.status(400).json({
+        message: 'Status must be read or unread.',
+      })
+    }
+
+    try {
+      const result = await database
+        .collection('contactMessages')
+        .updateOne(
+          { _id: new ObjectId(id) },
+          { $set: { status } },
+        )
+
+      if (result.matchedCount === 0) {
+        return res.status(404).json({
+          message: 'Message not found.',
+        })
+      }
+
+      return res.json({ id, status })
+    } catch {
+      console.error('Could not update contact message status.')
+
+      return res.status(503).json({
+        message: 'The status could not be saved. Please try again.',
+      })
+    }
+  })
 
     // ==============================================
     // 10. UNKNOWN ADMIN ROUTES
