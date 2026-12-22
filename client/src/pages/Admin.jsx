@@ -152,6 +152,122 @@ function LoginForm({ onLogin }) {
 // 2. INITIAL ADMIN DASHBOARD
 // ==================================================
 
+function MessageInbox({ onSessionExpired }) {
+  const [inbox, setInbox] = useState({
+    status: 'loading',
+    messages: [],
+  })
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    async function loadMessages() {
+      try {
+        const response = await fetch('/api/admin/messages', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+        const result = await response.json().catch(() => null)
+
+        if (!active) return
+
+        if (response.status === 401) {
+          onSessionExpired()
+          return
+        }
+
+        if (!response.ok || !Array.isArray(result?.messages)) {
+          throw new Error('Unable to load messages.')
+        }
+
+        setInbox({ status: 'ready', messages: result.messages })
+      } catch {
+        if (active) {
+          setInbox({ status: 'error', messages: [] })
+        }
+      }
+    }
+
+    loadMessages()
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [attempt, onSessionExpired])
+
+  function refresh() {
+    setInbox({ status: 'loading', messages: [] })
+    setAttempt((value) => value + 1)
+  }
+
+  return (
+    <div className="admin-inbox admin-workspace-note">
+      <div className="admin-dashboard-heading">
+        <h2>Contact messages</h2>
+        <button
+          className="admin-button"
+          type="button"
+          onClick={refresh}
+          disabled={inbox.status === 'loading'}
+        >
+          Refresh
+        </button>
+      </div>
+
+      <p>Your 50 newest messages appear here.</p>
+
+      {inbox.status === 'loading' && (
+        <p role="status">Loading messages…</p>
+      )}
+
+      {inbox.status === 'error' && (
+        <p className="admin-error" role="alert">
+          Messages could not be loaded. Click Refresh to try again.
+        </p>
+      )}
+
+      {inbox.status === 'ready' && inbox.messages.length === 0 && (
+        <p>No contact messages yet.</p>
+      )}
+
+      {inbox.status === 'ready' && inbox.messages.map((message) => {
+        const date = new Date(message.createdAt)
+        const validDate = Number.isFinite(date.getTime())
+
+        return (
+          <details className="admin-message" key={message.id}>
+            <summary>
+              <strong>{message.subject}</strong>
+              {' — '}{message.name}
+            </summary>
+
+            <p><strong>From:</strong> {message.name}</p>
+            <p><strong>Email:</strong> {message.email}</p>
+            <p><strong>Status:</strong> {message.status || 'unread'}</p>
+
+            {validDate && (
+              <p>
+                <strong>Received:</strong>{' '}
+                <time dateTime={date.toISOString()}>
+                  {date.toLocaleString()}
+                </time>
+              </p>
+            )}
+
+            <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+              {message.message}
+            </p>
+          </details>
+        )
+      })}
+    </div>
+  )
+}
+
 function Dashboard({ admin, onLogout }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -227,10 +343,7 @@ function Dashboard({ admin, onLogout }) {
         </button>
       </div>
 
-      <p className="admin-workspace-note">
-        You’re signed in. Message and content management
-        are coming next.
-      </p>
+      <MessageInbox onSessionExpired={onLogout} />
 
       <div role="alert" aria-atomic="true">
         {error && <p className="admin-error">{error}</p>}

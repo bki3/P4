@@ -348,12 +348,56 @@ async function createAdminRouter({ client, database, store }) {
     }
   })
 
-  // Add future protected CMS routes here,
-  // before the final 404 and error handlers.
+    // ==============================================
+    // CONTACT MESSAGES — ADMIN ACCESS ONLY
+    // GET /api/admin/messages
+    // ==============================================
 
-  // ==============================================
-  // 10. UNKNOWN ADMIN ROUTES
-  // ==============================================
+    router.get('/messages', async (req, res) => {
+        try {
+            const messages = await database
+                .collection('contactMessages')
+                .find(
+                    {},
+                    {
+                        projection: {
+                            name: 1,
+                            email: 1,
+                            subject: 1,
+                            message: 1,
+                            status: 1,
+                            createdAt: 1,
+                        },
+                    },
+                )
+                .sort({ createdAt: -1, _id: -1 })
+                .limit(50)
+                .toArray()
+
+            return res.json({
+                messages: messages.map((message) => ({
+                    id: String(message._id),
+                    name: message.name,
+                    email: message.email,
+                    subject: message.subject,
+                    message: message.message,
+                    status: message.status,
+                    createdAt: message.createdAt,
+                })),
+            })
+        } catch {
+            console.error('Could not load contact messages.')
+
+            return res.status(503).json({
+                message:
+                    'Messages are temporarily unavailable. Please try again.',
+            })
+        }
+    })
+
+    // ==============================================
+    // 10. UNKNOWN ADMIN ROUTES
+    // ==============================================
 
   router.use((req, res) => {
     res.status(404).json({
