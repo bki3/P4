@@ -28,8 +28,8 @@ main.admin-layout {
    2. TOP BAR
    ========================================= */
 
-.admin-topbar,
-.admin-dashboard-heading {
+.admin-shell .admin-topbar,
+.admin-shell .admin-dashboard-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -62,7 +62,7 @@ main.admin-layout {
    3. SIDEBAR AND CONTENT
    ========================================= */
 
-.admin-workspace {
+.admin-shell .admin-workspace {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   min-height: calc(100vh - 76px);
@@ -74,7 +74,7 @@ main.admin-layout {
   background: var(--color-white);
 }
 
-.admin-sidebar nav {
+.admin-shell .admin-sidebar nav {
   display: grid;
   gap: 8px;
 }
@@ -110,7 +110,7 @@ main.admin-layout {
   color: var(--color-white);
 }
 
-.admin-main {
+.admin-shell .admin-main {
   min-width: 0;
   width: 100%;
   max-width: 1400px;
@@ -206,7 +206,7 @@ main.admin-layout {
   font-weight: 400;
 }
 
-.admin-password-toggle input {
+.admin-shell .admin-password-toggle input {
   width: 16px;
   height: 16px;
   accent-color: var(--color-navy);
@@ -249,97 +249,18 @@ main.admin-layout {
 }
 
 /* =========================================
-   7. CONTACT MESSAGES AND FEEDBACK
+   7. MESSAGE OVERVIEW CARDS
    ========================================= */
 
-.admin-shell .admin-error {
-  margin: 10px 0;
-  color: #b42318;
-  font-size: 0.875rem;
-}
-
-.admin-shell .admin-workspace-note {
-  margin: 24px 0 0;
-  padding-top: 24px;
-  border-top: 1px solid var(--color-border);
-}
-
-.admin-inbox > .admin-dashboard-heading {
-  margin-bottom: 12px;
-}
-
-.admin-shell .admin-message {
-  margin-top: 12px;
-  padding: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-ice);
-}
-
-.admin-shell .admin-message > summary {
-  padding: 4px 0;
-  color: var(--color-navy);
-  font-size: 0.95rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-.admin-message[open] > summary {
-  margin-bottom: 16px;
-}
-
-.admin-message-status {
-  margin-bottom: 16px;
-}
-
-/* =========================================
-   8. TABLET AND MOBILE LAYOUT
-   ========================================= */
-
-@media (max-width: 767px) {
-  .admin-workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .admin-shell .admin-sidebar {
-    padding: 14px 16px;
-    border-right: 0;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .admin-sidebar nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .admin-main {
-    padding: 20px 16px;
-  }
-}
-
-@media (max-width: 575px) {
-  .admin-shell .admin-topbar {
-    padding: 16px;
-  }
-
-  .admin-shell .admin-card {
-    padding: 20px;
-  }
-
-  .admin-shell .admin-login-card {
-    margin-top: 28px;
-  }
-}
-/* Dashboard summary cards */
 .admin-shell .admin-summary {
   margin-top: 24px;
 }
 
-.admin-summary > .admin-dashboard-heading {
+.admin-shell .admin-summary > .admin-dashboard-heading {
   margin-bottom: 16px;
 }
 
-.admin-summary-grid {
+.admin-shell .admin-summary-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
@@ -355,7 +276,7 @@ main.admin-layout {
   background: var(--color-ice);
 }
 
-.admin-summary-card > i {
+.admin-shell .admin-summary-card > i {
   position: absolute;
   top: 20px;
   right: 20px;
@@ -387,13 +308,181 @@ main.admin-layout {
   line-height: 1.5;
 }
 
+/* =========================================
+   8. CONTACT MESSAGES
+   ========================================= */
+
+.admin-shell .admin-workspace-note {
+  margin: 24px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-shell .admin-inbox > .admin-dashboard-heading {
+  margin-bottom: 12px;
+}
+
+.admin-shell .admin-message {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-ice);
+}
+
+.admin-shell .admin-message > summary {
+  padding: 4px 0;
+  color: var(--color-navy);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.admin-shell .admin-message[open] > summary {
+  margin-bottom: 16px;
+}
+
+/* Sender information wraps neatly on smaller screens. */
+.admin-shell .admin-message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+}
+
+.admin-shell .admin-message-meta p {
+  min-width: 0;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.admin-shell .admin-message-meta strong {
+  color: var(--color-navy);
+}
+
+/* Preserve line breaks in the submitted message. */
+.admin-shell .admin-message-text {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-navy);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   9. MESSAGE ACTIONS
+   ========================================= */
+
+/* Keep both buttons together on the left. */
+.admin-shell .admin-message-actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-shell .admin-message-status {
+  margin: 0;
+}
+
+/* Display the current status as a small badge. */
+.admin-shell .admin-message-status > p[role="status"] {
+  width: fit-content;
+  margin: 0 0 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--color-navy);
+  font-size: 0.75rem;
+}
+
+.admin-shell .admin-message-actions .admin-button {
+  font-size: 0.85rem;
+}
+
+/* Red outline identifies the destructive action. */
+.admin-shell .admin-button.admin-button-danger {
+  border-color: #b42318;
+  background: var(--color-white);
+  color: #b42318;
+}
+
+.admin-shell .admin-button.admin-button-danger:hover:not(:disabled) {
+  border-color: #b42318;
+  background: #b42318;
+  color: var(--color-white);
+}
+
+/* =========================================
+   10. ERROR MESSAGES
+   ========================================= */
+
+.admin-shell .admin-error {
+  margin: 10px 0;
+  color: #b42318;
+  font-size: 0.875rem;
+}
+
+.admin-shell .admin-message-actions .admin-error {
+  max-width: 320px;
+}
+
+/* =========================================
+   11. TABLET AND MOBILE
+   ========================================= */
+
+@media (max-width: 767px) {
+  .admin-shell .admin-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-shell .admin-sidebar {
+    padding: 14px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .admin-shell .admin-sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-shell .admin-main {
+    padding: 20px 16px;
+  }
+}
+
 @media (max-width: 575px) {
-  .admin-summary-grid {
+  .admin-shell .admin-topbar {
+    padding: 16px;
+  }
+
+  .admin-shell .admin-card {
+    padding: 20px;
+  }
+
+  .admin-shell .admin-login-card {
+    margin-top: 28px;
+  }
+
+  .admin-shell .admin-summary-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
   .admin-shell .admin-summary-card {
     min-height: 116px;
+  }
+
+  .admin-shell .admin-message-meta {
+    flex-direction: column;
   }
 }

@@ -9,10 +9,12 @@ import {
 
 import MessageStatus from './MessageStatus.jsx'
 import AdminSummary from './AdminSummary.jsx'
+import MessageDelete from './MessageDelete.jsx'
 import './Admin.css'
 
 // ==================================================
 // 1. LOGIN FORM
+// Sends credentials to the backend.
 // ==================================================
 
 function LoginForm({ onLogin }) {
@@ -20,6 +22,7 @@ function LoginForm({ onLogin }) {
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
 
+  // Prevent duplicate submissions while a request is running.
   const submitting = useRef(false)
 
   async function handleSubmit(event) {
@@ -151,6 +154,7 @@ function LoginForm({ onLogin }) {
 
 // ==================================================
 // 2. CONTACT MESSAGES
+// Loads messages and displays their actions.
 // ==================================================
 
 function MessageInbox({ onSessionExpired }) {
@@ -177,6 +181,7 @@ function MessageInbox({ onSessionExpired }) {
 
         if (!active) return
 
+        // Return to login if the backend session has expired.
         if (response.status === 401) {
           onSessionExpired()
           return
@@ -202,12 +207,14 @@ function MessageInbox({ onSessionExpired }) {
 
     loadMessages()
 
+    // Cancel unfinished requests when this component closes.
     return () => {
       active = false
       controller.abort()
     }
   }, [attempt, onSessionExpired])
 
+  // Used by both the Refresh button and successful deletion.
   function refresh() {
     setInbox({
       status: 'loading',
@@ -260,38 +267,46 @@ function MessageInbox({ onSessionExpired }) {
                 {' — '}{message.name}
               </summary>
 
-              <p>
-                <strong>From:</strong> {message.name}
-              </p>
-
-              <p>
-                <strong>Email:</strong> {message.email}
-              </p>
-
-              <MessageStatus
-                key={`${message.id}:${message.status}`}
-                id={message.id}
-                status={message.status}
-                onSessionExpired={onSessionExpired}
-              />
-
-              {validDate && (
+              {/* Sender details and date appear above the message. */}
+              <div className="admin-message-meta">
                 <p>
-                  <strong>Received:</strong>{' '}
-                  <time dateTime={date.toISOString()}>
-                    {date.toLocaleString()}
-                  </time>
+                  <strong>From:</strong> {message.name}
                 </p>
-              )}
 
-              <p
-                style={{
-                  whiteSpace: 'pre-wrap',
-                  overflowWrap: 'anywhere',
-                }}
-              >
+                <p>
+                  <strong>Email:</strong> {message.email}
+                </p>
+
+                {validDate && (
+                  <p>
+                    <strong>Received:</strong>{' '}
+                    <time dateTime={date.toISOString()}>
+                      {date.toLocaleString()}
+                    </time>
+                  </p>
+                )}
+              </div>
+
+              <p className="admin-message-text">
                 {message.message}
               </p>
+
+              {/* Both controls sit together at the bottom left. */}
+              <div className="admin-message-actions">
+                <MessageStatus
+                  key={`${message.id}:${message.status}`}
+                  id={message.id}
+                  status={message.status}
+                  onSessionExpired={onSessionExpired}
+                />
+
+                <MessageDelete
+                  id={message.id}
+                  subject={message.subject}
+                  onDeleted={refresh}
+                  onSessionExpired={onSessionExpired}
+                />
+              </div>
             </details>
           )
         })}
@@ -301,12 +316,12 @@ function MessageInbox({ onSessionExpired }) {
 
 // ==================================================
 // 3. DASHBOARD AND SIDEBAR
+// Contains navigation, summary cards, and the inbox.
 // ==================================================
 
 function Dashboard({ admin, onLogout }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-
   const submitting = useRef(false)
 
   async function handleLogout() {
@@ -329,6 +344,7 @@ function Dashboard({ admin, onLogout }) {
 
       const result = await response.json().catch(() => null)
 
+      // A 401 means the session has already ended.
       if (
         response.status !== 401 &&
         (!response.ok || result?.authenticated !== false)
@@ -408,19 +424,20 @@ function Dashboard({ admin, onLogout }) {
             {error && <p className="admin-error">{error}</p>}
           </div>
 
-                  <AdminSummary onSessionExpired={onLogout} />
+          <AdminSummary onSessionExpired={onLogout} />
 
-                  <div id="admin-messages">
-                      <MessageInbox onSessionExpired={onLogout} />
-                  </div>
-              </section>
+          <div id="admin-messages">
+            <MessageInbox onSessionExpired={onLogout} />
           </div>
+        </section>
+      </div>
     </div>
   )
 }
 
 // ==================================================
 // 4. SESSION CHECK AND ADMIN ROUTES
+// Checks the backend session before displaying the dashboard.
 // ==================================================
 
 function Admin() {

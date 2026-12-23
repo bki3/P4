@@ -461,6 +461,40 @@ async function createAdminRouter({ client, database, store }) {
       })
     }
   })
+    // Permanently delete a contact message.
+  // DELETE /api/admin/messages/:id
+  router.delete('/messages/:id', async (req, res) => {
+    const { id } = req.params
+
+    if (!/^[a-f\d]{24}$/i.test(id)) {
+      return res.status(400).json({
+        message: 'Invalid message ID.',
+      })
+    }
+
+    try {
+      const result = await database
+        .collection('contactMessages')
+        .deleteOne({ _id: new ObjectId(id) })
+
+      if (result.deletedCount === 0) {
+        return res.status(404).json({
+          message: 'Message not found.',
+        })
+      }
+
+      return res.json({
+        deleted: true,
+        id,
+      })
+    } catch {
+      console.error('Could not delete contact message.')
+
+      return res.status(503).json({
+        message: 'The message could not be deleted. Please try again.',
+      })
+    }
+  })
     // ==============================================
     // 10. UNKNOWN ADMIN ROUTES
     // ==============================================
