@@ -330,3 +330,70 @@ main.admin-layout {
     margin-top: 28px;
   }
 }
+/* Dashboard summary cards */
+.admin-shell .admin-summary {
+  margin-top: 24px;
+}
+
+.admin-summary > .admin-dashboard-heading {
+  margin-bottom: 16px;
+}
+
+.admin-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-shell .admin-summary-card {
+  position: relative;
+  min-width: 0;
+  min-height: 136px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-ice);
+}
+
+.admin-summary-card > i {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-sky);
+  color: var(--color-navy);
+  font-size: 1.1rem;
+}
+
+.admin-shell .admin-summary-value {
+  margin: 0 0 12px;
+  padding-right: 48px;
+  color: var(--color-navy);
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-shell .admin-summary-label {
+  margin: 0;
+  color: var(--color-slate);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@media (max-width: 575px) {
+  .admin-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .admin-shell .admin-summary-card {
+    min-height: 116px;
+  }
+}

@@ -8,6 +8,7 @@ import {
 } from 'react-router-dom'
 
 import MessageStatus from './MessageStatus.jsx'
+import AdminSummary from './AdminSummary.jsx'
 import './Admin.css'
 
 // ==================================================
@@ -407,11 +408,13 @@ function Dashboard({ admin, onLogout }) {
             {error && <p className="admin-error">{error}</p>}
           </div>
 
-          <div id="admin-messages">
-            <MessageInbox onSessionExpired={onLogout} />
+                  <AdminSummary onSessionExpired={onLogout} />
+
+                  <div id="admin-messages">
+                      <MessageInbox onSessionExpired={onLogout} />
+                  </div>
+              </section>
           </div>
-        </section>
-      </div>
     </div>
   )
 }

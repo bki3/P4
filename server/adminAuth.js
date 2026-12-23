@@ -435,7 +435,32 @@ async function createAdminRouter({ client, database, store }) {
       })
     }
   })
+    // Dashboard counts. Keep this after the login guard.
+  // GET /api/admin/summary
+  router.get('/summary', async (req, res) => {
+    try {
+      const messages = database.collection('contactMessages')
 
+      const [totalMessages, unreadMessages, readMessages] =
+        await Promise.all([
+          messages.countDocuments({}),
+          messages.countDocuments({ status: 'unread' }),
+          messages.countDocuments({ status: 'read' }),
+        ])
+
+      return res.json({
+        totalMessages,
+        unreadMessages,
+        readMessages,
+      })
+    } catch {
+      console.error('Could not load admin summary.')
+
+      return res.status(503).json({
+        message: 'Dashboard counts are temporarily unavailable.',
+      })
+    }
+  })
     // ==============================================
     // 10. UNKNOWN ADMIN ROUTES
     // ==============================================
