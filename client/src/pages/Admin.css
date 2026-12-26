@@ -486,3 +486,160 @@ main.admin-layout {
     flex-direction: column;
   }
 }
+/* Append these rules to client/src/pages/Admin.css. */
+.admin-shell .project-editor {
+  margin-top: 20px;
+}
+.admin-shell .project-editor fieldset {
+  min-width: 0;
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+.admin-shell .project-editor legend {
+  float: none;
+  width: auto;
+  padding: 0 8px;
+  color: var(--color-navy);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.admin-shell .project-editor-field {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+.admin-shell .project-editor-field :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--color-navy);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.admin-shell .project-editor-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.admin-shell .project-editor textarea:focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 3px;
+}
+.admin-shell .project-editor-technology {
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-ice);
+}
+.admin-shell .project-editor-technology h4 {
+  font-size: 0.95rem;
+  margin: 0 0 16px;
+}
+@media (max-width: 575px) {
+  .admin-shell .project-editor fieldset {
+    padding: 14px;
+  }
+}
+/* Compact article editor */
+.admin-shell .project-editor {
+  width: 100%;
+  max-width: 960px;
+  margin: 20px auto 0;
+}
+
+.admin-shell .project-editor > h3 {
+  margin: 0 0 8px;
+  color: var(--color-navy);
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.3;
+}
+
+.admin-shell .project-editor p {
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.admin-shell .project-editor fieldset {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-ice);
+}
+
+.admin-shell .project-editor legend {
+  margin: 0;
+  padding: 0 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.admin-shell .project-editor fieldset:first-of-type {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.admin-shell .project-editor fieldset:first-of-type > p,
+.admin-shell .project-editor fieldset:first-of-type > label:nth-of-type(2) {
+  grid-column: 1 / -1;
+}
+
+.admin-shell .project-editor-field {
+  min-width: 0;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.admin-shell .project-editor-field > span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.admin-shell .project-editor-field :is(input, textarea) {
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--color-white);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.admin-shell .project-editor-field input {
+  min-height: 42px;
+}
+
+.admin-shell .project-editor-field textarea {
+  min-height: 110px;
+}
+
+.admin-shell .project-editor-technology {
+  padding: 14px;
+  background: var(--color-white);
+}
+
+.admin-shell .project-editor > .admin-message-actions {
+  position: sticky;
+  bottom: 12px;
+  z-index: 2;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-white);
+  box-shadow: 0 6px 20px rgb(6 32 43 / 8%);
+}
+
+@media (max-width: 640px) {
+  .admin-shell .project-editor fieldset:first-of-type {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

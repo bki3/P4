@@ -6,6 +6,7 @@ const path = require('node:path')
 const express = require('express')
 const { MongoClient } = require('mongodb')
 const createAdminRouter = require('./adminAuth.js')
+const createPublicProjectsRouter = require('./publicProjects.js')
 
 // Read private settings from server/.env.
 require('dotenv').config({
@@ -189,6 +190,10 @@ async function startServer() {
         })
       }
     })
+        app.use(
+      '/api/projects',
+      createPublicProjectsRouter({ database }),
+    )
 
     // ==============================================
     // 7. UNKNOWN ROUTES

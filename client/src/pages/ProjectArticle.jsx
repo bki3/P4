@@ -1,10 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import HomeContact from '../HomeContact.jsx'
-import { projects } from '../data/projects.js'
 
-// Map the original data fields to readable section headings.
 const developmentSections = [
   { key: 'planning', title: 'Planning & Design' },
   { key: 'implementation', title: 'Implementation' },
@@ -15,14 +13,83 @@ const developmentSections = [
 function ProjectArticle() {
   const { id } = useParams()
 
-  // Compare IDs as strings because URL parameters are strings.
-  const project = projects.find(
-    (item) => String(item.id) === id,
-  )
+  const [state, setState] = useState({
+    id: '',
+    status: 'loading',
+    project: null,
+  })
+  const [attempt, setAttempt] = useState(0)
 
-  const title = project?.title ?? 'Project not found'
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
 
-  // Update the browser tab and start each article at the top.
+    async function load() {
+      try {
+        const response = await fetch(
+          `/api/projects/${encodeURIComponent(id)}`,
+          {
+            cache: 'no-store',
+            signal: controller.signal,
+          },
+        )
+
+        const result = await response.json().catch(() => null)
+
+        if (!active) return
+
+        if (response.status === 404) {
+          setState({
+            id,
+            status: 'missing',
+            project: null,
+          })
+          return
+        }
+
+        if (
+          !response.ok ||
+          String(result?.project?.id) !== id
+        ) {
+          throw new Error('Unable to load project.')
+        }
+
+        setState({
+          id,
+          status: 'ready',
+          project: result.project,
+        })
+      } catch {
+        if (active) {
+          setState({
+            id,
+            status: 'error',
+            project: null,
+          })
+        }
+      }
+    }
+
+    load()
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [id, attempt])
+
+  // Avoid showing the previous article when the URL changes.
+  const status = state.id === id ? state.status : 'loading'
+  const project = status === 'ready' ? state.project : null
+
+  const title =
+    project?.title ??
+    (status === 'loading'
+      ? 'Loading project'
+      : status === 'error'
+        ? 'Project unavailable'
+        : 'Project not found')
+
   useEffect(() => {
     const previousTitle = document.title
 
@@ -34,25 +101,48 @@ function ProjectArticle() {
     }
   }, [id, title])
 
-  // Show a useful message for an unknown project URL.
-  if (!project) {
+  function retry() {
+    setState({
+      id,
+      status: 'loading',
+      project: null,
+    })
+    setAttempt((value) => value + 1)
+  }
+
+  if (status !== 'ready') {
     return (
-      <section className="project-article-page">
+      <div className="project-article-page project-blog">
         <div className="container project-article-container py-5">
-          <h1>Project not found</h1>
+          {status === 'loading' ? (
+            <p role="status">Loading project…</p>
+          ) : (
+            <>
+              <h1>{title}</h1>
 
-          <p>
-            This project is unavailable or the link is incorrect.
-          </p>
+              <p role={status === 'error' ? 'alert' : undefined}>
+                {status === 'error'
+                  ? 'The project could not be loaded. Please try again.'
+                  : 'This project is unavailable or has not been published.'}
+              </p>
 
-          <Link
-            className="btn project-article-button mt-4"
-            to="/projects"
-          >
-            Back to Projects
-          </Link>
+              {status === 'error' && (
+                <button
+                  className="btn project-article-button"
+                  type="button"
+                  onClick={retry}
+                >
+                  Try again
+                </button>
+              )}
+
+              <p>
+                <Link to="/projects">Back to Projects</Link>
+              </p>
+            </>
+          )}
         </div>
-      </section>
+      </div>
     )
   }
 
@@ -76,7 +166,6 @@ function ProjectArticle() {
 
   return (
     <div className="project-article-page project-blog">
-      {/* Article introduction and navigation. */}
       <header className="project-article-header">
         <div className="container project-article-container">
           <nav aria-label="Breadcrumb">
@@ -120,18 +209,21 @@ function ProjectArticle() {
         className="container project-article-container project-article-body"
         aria-label={`${project.title} details`}
       >
-        {/* Temporary banner can later become a real screenshot. */}
-        <figure className="project-article-figure">
-          <img
-            src={project.featuredImage}
-            alt={project.imageAlt}
-            decoding="async"
-          />
+        {project.featuredImage && (
+          <figure className="project-article-figure">
+            <img
+              src={project.featuredImage}
+              alt={project.imageAlt}
+              decoding="async"
+            />
 
-          <figcaption>
-            Temporary preview — project screenshot to be added.
-          </figcaption>
-        </figure>
+            {project.featuredImage === '/image/project_banner.jpg' && (
+              <figcaption>
+                Temporary preview — project screenshot to be added.
+              </figcaption>
+            )}
+          </figure>
+        )}
 
         <section className="project-article-section">
           <h2>Project Overview</h2>
@@ -184,7 +276,6 @@ function ProjectArticle() {
           )}
         </section>
 
-        {/* Accessible expand/collapse control. */}
         <details className="project-article-development">
           <summary>Development Process</summary>
 

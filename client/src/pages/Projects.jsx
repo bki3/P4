@@ -1,12 +1,10 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import PageBanner from '../PageBanner.jsx'
 import HomeContact from '../HomeContact.jsx'
-import { projects } from '../data/projects.js'
 
-// Temporary grouping for the design preview.
-// Move an ID between these lists to change its section.
-// Each project should appear in only one list.
+// Preserve the existing project grouping and order.
 const projectSections = [
   {
     id: 'school-projects',
@@ -20,7 +18,6 @@ const projectSections = [
   },
 ]
 
-// Build rows containing up to four projects.
 function createRows(items) {
   const rows = []
 
@@ -32,8 +29,6 @@ function createRows(items) {
 }
 
 function ProjectCard({ project }) {
-  const isPlaceholder = project.category === 'Sample Project'
-
   return (
     <article className="project-mosaic-card">
       <Link
@@ -50,7 +45,7 @@ function ProjectCard({ project }) {
         </div>
 
         <div className="project-mosaic-content">
-          {isPlaceholder && (
+          {project.isPlaceholder === true && (
             <span className="project-mosaic-placeholder">
               Placeholder
             </span>
@@ -72,6 +67,58 @@ function ProjectCard({ project }) {
 }
 
 function Projects() {
+  const [state, setState] = useState({
+    status: 'loading',
+    projects: [],
+  })
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    async function load() {
+      try {
+        const response = await fetch('/api/projects', {
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+
+        const result = await response.json().catch(() => null)
+
+        if (!active) return
+
+        if (!response.ok || !Array.isArray(result?.projects)) {
+          throw new Error('Unable to load projects.')
+        }
+
+        setState({
+          status: 'ready',
+          projects: result.projects,
+        })
+      } catch {
+        if (active) {
+          setState({
+            status: 'error',
+            projects: [],
+          })
+        }
+      }
+    }
+
+    load()
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [attempt])
+
+  function retry() {
+    setState({ status: 'loading', projects: [] })
+    setAttempt((value) => value + 1)
+  }
+
   return (
     <div className="projects-page">
       <PageBanner
@@ -82,59 +129,70 @@ function Projects() {
       />
 
       <div className="container project-collections">
-        {projectSections.map((section) => {
-          // Keep the order specified in projectIds.
-          const sectionProjects = section.projectIds
-            .map((id) =>
-              projects.find((project) => project.id === id),
-            )
-            .filter(Boolean)
+        {state.status === 'loading' && (
+          <p role="status">Loading projects…</p>
+        )}
 
-          const rows = createRows(sectionProjects)
+        {state.status === 'error' && (
+          <div role="alert">
+            <p>Projects could not be loaded. Please try again.</p>
 
-          return (
-            <section
-              className="project-collection"
-              aria-labelledby={`${section.id}-title`}
-              key={section.id}
+            <button
+              className="btn project-article-button"
+              type="button"
+              onClick={retry}
             >
-              <header className="project-collection-heading">
-                <h2 id={`${section.id}-title`}>
-                  {section.title}
-                </h2>
+              Try again
+            </button>
+          </div>
+        )}
 
-                <span
-                  className="project-collection-count"
-                  aria-label={`${sectionProjects.length} projects`}
-                >
-                  {sectionProjects.length}
-                </span>
-              </header>
+        {state.status === 'ready' &&
+          projectSections.map((section) => {
+            const sectionProjects = section.projectIds
+              .map((id) =>
+                state.projects.find((project) => project.id === id),
+              )
+              .filter(Boolean)
 
-              {rows.length > 0 ? (
-                <div className="project-mosaic-rows">
-                  {rows.map((row) => (
-                    <div
-                      className={`project-mosaic-row project-mosaic-row-${row.length}`}
-                      key={row[0].id}
-                    >
-                      {row.map((project) => (
-                        <ProjectCard
-                          project={project}
-                          key={project.id}
-                        />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="project-collection-empty">
-                  Projects will appear here soon.
-                </p>
-              )}
-            </section>
-          )
-        })}
+            const rows = createRows(sectionProjects)
+
+            return (
+              <section
+                className="project-collection"
+                aria-labelledby={`${section.id}-title`}
+                key={section.id}
+              >
+                <header className="project-collection-heading">
+                  <h2 id={`${section.id}-title`}>
+                    {section.title}
+                  </h2>
+                </header>
+
+                {rows.length > 0 ? (
+                  <div className="project-mosaic-rows">
+                    {rows.map((row) => (
+                      <div
+                        className={`project-mosaic-row project-mosaic-row-${row.length}`}
+                        key={row[0].id}
+                      >
+                        {row.map((project) => (
+                          <ProjectCard
+                            project={project}
+                            key={project.id}
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="project-collection-empty">
+                    Projects will appear here soon.
+                  </p>
+                )}
+              </section>
+            )
+          })}
       </div>
 
       <HomeContact />
