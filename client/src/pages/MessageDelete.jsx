@@ -1,6 +1,12 @@
 import { useRef, useState } from 'react'
 
-function MessageDelete({ id, subject, onDeleted, onSessionExpired }) {
+function MessageDelete({
+  id,
+  subject,
+  onDeleted,
+  onSessionExpired,
+  compact = false,
+}) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const submitting = useRef(false)
@@ -66,12 +72,29 @@ function MessageDelete({ id, subject, onDeleted, onSessionExpired }) {
   return (
     <div className="admin-message-delete">
       <button
-        className="admin-button admin-button-danger"
+        className={
+          compact
+            ? 'admin-message-icon-button is-danger'
+            : 'admin-button admin-button-danger'
+        }
         type="button"
         onClick={handleDelete}
         disabled={busy}
+        title={busy ? 'Deleting…' : 'Delete message'}
+        aria-label={`Delete message: ${subject || 'Untitled'}`}
       >
-        {busy ? 'Deleting…' : 'Delete message'}
+        {compact ? (
+          <i
+            className={`bi ${
+              busy ? 'bi-hourglass-split' : 'bi-trash'
+            }`}
+            aria-hidden="true"
+          ></i>
+        ) : busy ? (
+          'Deleting…'
+        ) : (
+          'Delete message'
+        )}
       </button>
 
       {error && (

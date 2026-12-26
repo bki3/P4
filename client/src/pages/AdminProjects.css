@@ -1,0 +1,290 @@
+/* Private project management table */
+.admin-shell .admin-projects-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.admin-shell .admin-projects-heading h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  letter-spacing: -0.03em;
+}
+
+.admin-shell .admin-projects-heading p {
+  margin: 0;
+}
+
+.admin-shell .admin-projects-heading .admin-button {
+  gap: 8px;
+}
+
+.admin-shell .admin-projects-table-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-white);
+  box-shadow: 0 4px 20px rgb(6 32 43 / 3%);
+}
+
+.admin-shell .admin-projects-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px;
+}
+
+.admin-shell .admin-projects-search {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 480px;
+  margin: 0;
+}
+
+.admin-shell .admin-projects-search > i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-slate);
+}
+
+.admin-shell .admin-projects-search input,
+.admin-shell .admin-projects-filter select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-navy);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.admin-shell .admin-projects-search input {
+  padding: 10px 12px 10px 40px;
+}
+
+.admin-shell .admin-projects-filter {
+  margin: 0;
+}
+
+.admin-shell .admin-projects-filter select {
+  padding: 10px 30px 10px 12px;
+}
+
+.admin-shell .admin-projects-count {
+  margin: 0 0 0 auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.admin-shell .admin-projects-table-scroll {
+  overflow-x: auto;
+}
+
+.admin-shell .admin-projects-table-scroll:focus-visible,
+.admin-shell .admin-projects-filter select:focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: -3px;
+}
+
+.admin-shell .admin-project-table {
+  width: 100%;
+  min-width: 920px;
+  border-collapse: collapse;
+  color: var(--color-navy);
+  font-size: 0.82rem;
+}
+
+.admin-shell .admin-project-table thead {
+  background: #f7fafc;
+}
+
+.admin-shell .admin-project-table thead th {
+  padding: 13px 14px;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-slate);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.admin-shell .admin-project-table tbody td,
+.admin-shell .admin-project-table tbody th {
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+  text-align: left;
+}
+
+.admin-shell .admin-project-table tbody tr:hover {
+  background: #f8fcfe;
+}
+
+.admin-shell .admin-project-thumb {
+  display: block;
+  width: 82px;
+  height: 58px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: var(--color-ice);
+}
+
+.admin-shell .admin-project-no-image {
+  display: grid;
+  place-items: center;
+}
+
+.admin-shell .admin-project-title {
+  min-width: 200px;
+  max-width: 340px;
+}
+
+.admin-shell .admin-project-title > span {
+  display: block;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-project-title small {
+  display: block;
+  margin-top: 5px;
+  color: var(--color-slate);
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+
+.admin-shell .admin-project-category {
+  display: inline-block;
+  max-width: 170px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--color-ice);
+  color: var(--color-navy);
+  font-size: 0.72rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-project-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.admin-shell .admin-project-status.is-published {
+  background: #e8f6ed;
+  color: #22633d;
+}
+
+.admin-shell .admin-project-status.is-draft {
+  background: #fff4dc;
+  color: #795a17;
+}
+
+.admin-shell .admin-project-date,
+.admin-shell .admin-project-id {
+  color: var(--color-slate);
+  white-space: nowrap;
+}
+
+.admin-shell .admin-project-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.admin-shell .admin-project-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #eaf5fc;
+  color: var(--color-navy);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-shell .admin-project-icon-button:hover:not(:disabled) {
+  background: var(--color-sky);
+}
+
+.admin-shell .admin-project-icon-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.admin-shell .admin-project-table .admin-button {
+  min-height: 40px;
+  padding: 8px 11px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.admin-shell .admin-project-table .admin-error {
+  max-width: 220px;
+  font-size: 0.75rem;
+}
+
+.admin-shell .admin-projects-notice {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #e8f6ed;
+  color: #22633d;
+}
+
+.admin-shell .admin-project-table .admin-projects-empty {
+  padding: 32px;
+  text-align: center;
+}
+
+.admin-shell .admin-projects-footer {
+  margin: 0;
+  padding: 12px 18px;
+  font-size: 0.75rem;
+}
+
+.admin-shell .admin-projects-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 575px) {
+  .admin-shell .admin-projects-toolbar {
+    padding: 12px;
+  }
+
+  .admin-shell .admin-projects-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .admin-shell .admin-projects-count {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,123 @@
+.admin-shell .admin-messages-table {
+  min-width: 840px;
+}
+
+.admin-shell .admin-message-sender {
+  min-width: 160px;
+  max-width: 240px;
+}
+
+.admin-shell .admin-message-sender strong {
+  display: block;
+  font-size: 0.82rem;
+}
+
+.admin-shell .admin-message-sender > span {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-slate);
+  font-size: 0.73rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-message-subject {
+  min-width: 180px;
+  max-width: 340px;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-message-unread-row .admin-message-subject {
+  font-weight: 700;
+}
+
+.admin-shell .admin-message-unread-row .admin-message-sender {
+  border-left: 3px solid var(--color-sky);
+}
+
+.admin-shell .admin-message-received {
+  min-width: 145px;
+  color: var(--color-slate);
+  font-size: 0.75rem;
+}
+
+.admin-shell .admin-message-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-shell .admin-message-row-actions .admin-message-status,
+.admin-shell .admin-message-row-actions .admin-message-delete {
+  margin: 0;
+}
+
+.admin-shell .admin-message-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #eaf5fc;
+  color: var(--color-navy);
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.admin-shell .admin-message-icon-button:hover:not(:disabled) {
+  background: var(--color-sky);
+}
+
+.admin-shell .admin-message-icon-button.is-danger {
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.admin-shell .admin-message-icon-button.is-danger:hover:not(:disabled) {
+  background: #b42318;
+  color: white;
+}
+
+.admin-shell .admin-message-icon-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.admin-shell .admin-message-row-actions .admin-error {
+  width: 180px;
+  font-size: 0.75rem;
+}
+
+.admin-shell .admin-message-reader-row > td {
+  background: var(--color-ice);
+}
+
+.admin-shell .admin-message-reader {
+  padding: 8px;
+}
+
+.admin-shell .admin-message-reader h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--color-navy);
+}
+
+.admin-shell .admin-message-reader .admin-message-reader-meta {
+  margin-bottom: 12px;
+  font-size: 0.78rem;
+}
+
+.admin-shell .admin-message-reader .admin-message-reader-text {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-navy);
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

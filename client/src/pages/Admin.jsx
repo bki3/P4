@@ -7,9 +7,8 @@ import {
   useLocation,
 } from 'react-router-dom'
 
-import MessageStatus from './MessageStatus.jsx'
+import AdminMessages from './AdminMessages.jsx'
 import AdminSummary from './AdminSummary.jsx'
-import MessageDelete from './MessageDelete.jsx'
 import AdminProjects from './AdminProjects.jsx'
 import './Admin.css'
 
@@ -151,163 +150,7 @@ function LoginForm({ onLogin }) {
 }
 
 // ==================================================
-// 2. CONTACT MESSAGES
-// ==================================================
-
-function MessageInbox({ onSessionExpired }) {
-  const [inbox, setInbox] = useState({
-    status: 'loading',
-    messages: [],
-  })
-
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    let active = true
-
-    async function loadMessages() {
-      try {
-        const response = await fetch('/api/admin/messages', {
-          credentials: 'same-origin',
-          cache: 'no-store',
-          signal: controller.signal,
-        })
-
-        const result = await response.json().catch(() => null)
-
-        if (!active) return
-
-        if (response.status === 401) {
-          onSessionExpired()
-          return
-        }
-
-        if (!response.ok || !Array.isArray(result?.messages)) {
-          throw new Error('Unable to load messages.')
-        }
-
-        setInbox({
-          status: 'ready',
-          messages: result.messages,
-        })
-      } catch {
-        if (active) {
-          setInbox({
-            status: 'error',
-            messages: [],
-          })
-        }
-      }
-    }
-
-    loadMessages()
-
-    return () => {
-      active = false
-      controller.abort()
-    }
-  }, [attempt, onSessionExpired])
-
-  function refresh() {
-    setInbox({
-      status: 'loading',
-      messages: [],
-    })
-
-    setAttempt((value) => value + 1)
-  }
-
-  return (
-    <div className="admin-inbox admin-workspace-note">
-      <div className="admin-dashboard-heading">
-        <h2>Contact messages</h2>
-
-        <button
-          className="admin-button"
-          type="button"
-          onClick={refresh}
-          disabled={inbox.status === 'loading'}
-        >
-          Refresh
-        </button>
-      </div>
-
-      <p>Your 50 newest messages appear here.</p>
-
-      {inbox.status === 'loading' && (
-        <p role="status">Loading messages…</p>
-      )}
-
-      {inbox.status === 'error' && (
-        <p className="admin-error" role="alert">
-          Messages could not be loaded. Click Refresh to try again.
-        </p>
-      )}
-
-      {inbox.status === 'ready' && inbox.messages.length === 0 && (
-        <p>No contact messages yet.</p>
-      )}
-
-      {inbox.status === 'ready' &&
-        inbox.messages.map((message) => {
-          const date = new Date(message.createdAt)
-          const validDate = Number.isFinite(date.getTime())
-
-          return (
-            <details className="admin-message" key={message.id}>
-              <summary>
-                <strong>{message.subject}</strong>
-                {' — '}{message.name}
-              </summary>
-
-              <div className="admin-message-meta">
-                <p>
-                  <strong>From:</strong> {message.name}
-                </p>
-
-                <p>
-                  <strong>Email:</strong> {message.email}
-                </p>
-
-                {validDate && (
-                  <p>
-                    <strong>Received:</strong>{' '}
-                    <time dateTime={date.toISOString()}>
-                      {date.toLocaleString()}
-                    </time>
-                  </p>
-                )}
-              </div>
-
-              <p className="admin-message-text">
-                {message.message}
-              </p>
-
-              <div className="admin-message-actions">
-                <MessageStatus
-                  key={`${message.id}:${message.status}`}
-                  id={message.id}
-                  status={message.status}
-                  onSessionExpired={onSessionExpired}
-                />
-
-                <MessageDelete
-                  id={message.id}
-                  subject={message.subject}
-                  onDeleted={refresh}
-                  onSessionExpired={onSessionExpired}
-                />
-              </div>
-            </details>
-          )
-        })}
-    </div>
-  )
-}
-
-// ==================================================
-// 3. DASHBOARD AND SIDEBAR
+// 2. DASHBOARD AND SIDEBAR
 // ==================================================
 
 function Dashboard({ admin, onLogout }) {
@@ -396,7 +239,9 @@ function Dashboard({ admin, onLogout }) {
         >
           <div className="admin-dashboard-heading">
             <div>
-              <span className="admin-eyebrow">Private workspace</span>
+              <span className="admin-eyebrow">
+                Private workspace
+              </span>
 
               <h1 id="admin-dashboard-title">Dashboard</h1>
 
@@ -422,7 +267,7 @@ function Dashboard({ admin, onLogout }) {
           <AdminSummary onSessionExpired={onLogout} />
 
           <div id="admin-messages">
-            <MessageInbox onSessionExpired={onLogout} />
+            <AdminMessages onSessionExpired={onLogout} />
           </div>
 
           <div id="admin-projects">
@@ -435,7 +280,7 @@ function Dashboard({ admin, onLogout }) {
 }
 
 // ==================================================
-// 4. SESSION CHECK AND ADMIN ROUTES
+// 3. SESSION CHECK AND ADMIN ROUTES
 // ==================================================
 
 function Admin() {

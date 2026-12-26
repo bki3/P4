@@ -1,19 +1,35 @@
 import { useRef, useState } from 'react'
 
-export default function MessageStatus({ id, status, onSessionExpired }) {
-  const [currentStatus, setCurrentStatus] = useState(status || 'unread')
+function MessageStatus({
+  id,
+  status,
+  onSessionExpired,
+  onChanged,
+  compact = true,
+}) {
+  const [currentStatus, setCurrentStatus] = useState(
+    status || 'unread',
+  )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const submitting = useRef(false)
 
+  const label =
+    currentStatus === 'read'
+      ? 'Mark as unread'
+      : 'Mark as read'
+
   async function changeStatus() {
     if (submitting.current) return
 
-    const nextStatus = currentStatus === 'read' ? 'unread' : 'read'
+    const nextStatus =
+      currentStatus === 'read' ? 'unread' : 'read'
 
     submitting.current = true
     setBusy(true)
     setError('')
+
+    let updated
 
     try {
       const response = await fetch(
@@ -39,7 +55,7 @@ export default function MessageStatus({ id, status, onSessionExpired }) {
       if (
         !response.ok ||
         result?.id !== id ||
-        result?.status !== nextStatus
+        result.status !== nextStatus
       ) {
         throw new Error(
           result?.message || 'The status could not be saved.',
@@ -47,40 +63,64 @@ export default function MessageStatus({ id, status, onSessionExpired }) {
       }
 
       setCurrentStatus(result.status)
+      updated = result
     } catch (failure) {
       setError(
         failure instanceof TypeError
-          ? 'Unable to reach the server. Please try again.'
+          ? 'The status change could not be confirmed. Refresh the inbox to check.'
           : failure.message,
       )
     } finally {
       submitting.current = false
       setBusy(false)
     }
+
+    if (updated) onChanged?.(updated)
   }
+
+  const icon = busy
+    ? 'bi-hourglass-split'
+    : currentStatus === 'read'
+      ? 'bi-envelope'
+      : 'bi-envelope-open'
 
   return (
     <div className="admin-message-status">
-      <p role="status">
-        <strong>Status:</strong> {currentStatus}
-      </p>
+      {!compact && (
+        <p role="status">
+          <strong>Status:</strong> {currentStatus}
+        </p>
+      )}
 
       <button
-        className="admin-button"
+        className={
+          compact
+            ? 'admin-message-icon-button'
+            : 'admin-button'
+        }
         type="button"
         onClick={changeStatus}
         disabled={busy}
+        title={busy ? 'Saving…' : label}
+        aria-label={busy ? 'Saving status' : label}
       >
-        {busy
-          ? 'Saving…'
-          : currentStatus === 'read'
-            ? 'Mark as unread'
-            : 'Mark as read'}
+        {compact ? (
+          <i
+            className={`bi ${icon}`}
+            aria-hidden="true"
+          ></i>
+        ) : (
+          busy ? 'Saving…' : label
+        )}
       </button>
 
       {error && (
-        <p className="admin-error" role="alert">{error}</p>
+        <p className="admin-error" role="alert">
+          {error}
+        </p>
       )}
     </div>
   )
 }
+
+export default MessageStatus

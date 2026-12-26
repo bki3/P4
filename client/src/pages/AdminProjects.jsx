@@ -1,19 +1,54 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import ProjectEditor from './ProjectEditor.jsx'
 import ProjectPublication from './ProjectPublication.jsx'
+import './AdminProjects.css'
+
+function Thumbnail({ src }) {
+  const [broken, setBroken] = useState(false)
+
+  return src && !broken ? (
+    <img
+      className="admin-project-thumb"
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setBroken(true)}
+    />
+  ) : (
+    <span
+      className="admin-project-thumb admin-project-no-image"
+      aria-hidden="true"
+    >
+      <i className="bi bi-image"></i>
+    </span>
+  )
+}
+
+function updatedDate(value) {
+  const date = new Date(value)
+
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: '2-digit',
+        year: 'numeric',
+      })
+    : '—'
+}
 
 function AdminProjects({ onSessionExpired }) {
   const [state, setState] = useState({
     status: 'loading',
     projects: [],
   })
-
   const [attempt, setAttempt] = useState(0)
   const [editingId, setEditingId] = useState(null)
   const [notice, setNotice] = useState('')
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('all')
 
-  // Load the private project list.
   useEffect(() => {
     const controller = new AbortController()
     let active = true
@@ -43,7 +78,7 @@ function AdminProjects({ onSessionExpired }) {
             Number.isSafeInteger(project.id) &&
             project.id > 0 &&
             typeof project.title === 'string' &&
-            typeof project.status === 'string',
+            ['draft', 'published'].includes(project.status),
           )
         ) {
           throw new Error('Unable to load projects.')
@@ -73,17 +108,11 @@ function AdminProjects({ onSessionExpired }) {
 
   function refresh() {
     setNotice('')
-
-    setState({
-      status: 'loading',
-      projects: [],
-    })
-
+    setState({ status: 'loading', projects: [] })
     setAttempt((value) => value + 1)
   }
 
-  // Handle both article saves and publication changes.
-  function handleSaved(project) {
+  function updateProject(project) {
     setState((previous) => ({
       ...previous,
       projects: previous.projects.map((item) =>
@@ -94,10 +123,13 @@ function AdminProjects({ onSessionExpired }) {
     }))
 
     setNotice(`Saved: ${project.title} (${project.status}).`)
+  }
+
+  function handleSaved(project) {
+    updateProject(project)
     setEditingId(null)
   }
 
-  // Open the complete article editor.
   if (editingId !== null) {
     return (
       <div className="admin-workspace-note">
@@ -112,10 +144,27 @@ function AdminProjects({ onSessionExpired }) {
     )
   }
 
+  const query = search.trim().toLowerCase()
+
+  const visible = state.projects.filter((project) =>
+    (filter === 'all' || project.status === filter) &&
+    `${project.id} ${project.title} ${project.category || ''}`
+      .toLowerCase()
+      .includes(query),
+  )
+
+  const publishedCount = state.projects.filter(
+    (project) => project.status === 'published',
+  ).length
+
   return (
-    <div className="admin-workspace-note">
-      <div className="admin-dashboard-heading">
-        <h2 id="admin-projects-title">Projects</h2>
+    <div className="admin-workspace-note admin-projects-panel">
+      <header className="admin-projects-heading">
+        <div>
+          <span className="admin-eyebrow">Content management</span>
+          <h2 id="admin-projects-title">Project articles</h2>
+          <p>Review, edit, and publish your portfolio projects.</p>
+        </div>
 
         <button
           className="admin-button"
@@ -123,16 +172,13 @@ function AdminProjects({ onSessionExpired }) {
           onClick={refresh}
           disabled={state.status === 'loading'}
         >
-          Refresh projects
+          <i className="bi bi-arrow-clockwise" aria-hidden="true"></i>
+          Refresh
         </button>
-      </div>
-
-      <p>
-        Expand a project to edit its draft or change its publication status.
-      </p>
+      </header>
 
       {notice && (
-        <p role="status" aria-live="polite">
+        <p className="admin-projects-notice" role="status">
           {notice}
         </p>
       )}
@@ -143,78 +189,180 @@ function AdminProjects({ onSessionExpired }) {
 
       {state.status === 'error' && (
         <p className="admin-error" role="alert">
-          Projects could not be loaded. Click Refresh projects to try again.
+          Projects could not be loaded. Click Refresh to try again.
         </p>
       )}
 
       {state.status === 'ready' && (
-        <>
-          <p>{state.projects.length} projects loaded.</p>
+        <div className="admin-projects-table-card">
+          <div className="admin-projects-toolbar">
+            <label className="admin-projects-search">
+              <span className="admin-projects-sr-only">
+                Search by title, category, or ID
+              </span>
 
-          {state.projects.length === 0 && (
-            <p>No projects yet.</p>
-          )}
+              <i className="bi bi-search" aria-hidden="true"></i>
 
-          {state.projects.map((project) => (
-            <details className="admin-message" key={project.id}>
-              <summary>
-                <strong>{project.title}</strong>
-                {' — '}{project.status}
-              </summary>
+              <input
+                type="search"
+                placeholder="Search project articles…"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </label>
 
-              <div className="admin-message-meta">
-                <p>
-                  <strong>ID:</strong> {project.id}
-                </p>
+            <label className="admin-projects-filter">
+              <span className="admin-projects-sr-only">
+                Filter by publication status
+              </span>
 
-                <p>
-                  <strong>Category:</strong> {project.category}
-                </p>
+              <select
+                value={filter}
+                onChange={(event) => setFilter(event.target.value)}
+              >
+                <option value="all">All statuses</option>
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+              </select>
+            </label>
 
-                <p>
-                  <strong>Status:</strong> {project.status}
-                </p>
+            <p className="admin-projects-count" role="status">
+              {publishedCount} published
+              {' · '}
+              {state.projects.length - publishedCount} drafts
+            </p>
+          </div>
 
-                {project.isPlaceholder && (
-                  <p>Sample content</p>
+          <div
+            className="admin-projects-table-scroll"
+            role="region"
+            aria-label="Project articles table"
+            tabIndex={0}
+          >
+            <table className="admin-project-table">
+              <caption className="admin-projects-sr-only">
+                Your project articles and publishing controls
+              </caption>
+
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Picture</th>
+                  <th scope="col">Title</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Updated</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {visible.map((project) => (
+                  <tr key={project.id}>
+                    <td className="admin-project-id">
+                      #{project.id}
+                    </td>
+
+                    <td>
+                      <Thumbnail
+                        key={project.featuredImage || 'empty'}
+                        src={project.featuredImage}
+                      />
+                    </td>
+
+                    <th scope="row" className="admin-project-title">
+                      <span>{project.title}</span>
+
+                      {project.isPlaceholder && (
+                        <small>Sample content</small>
+                      )}
+                    </th>
+
+                    <td>
+                      <span className="admin-project-category">
+                        {project.category || 'Uncategorized'}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span
+                        className={`admin-project-status is-${project.status}`}
+                      >
+                        {project.status}
+                      </span>
+                    </td>
+
+                    <td className="admin-project-date">
+                      {updatedDate(project.updatedAt)}
+                    </td>
+
+                    <td>
+                      <div className="admin-project-row-actions">
+                        <button
+                          className="admin-project-icon-button"
+                          type="button"
+                          disabled={project.status !== 'draft'}
+                          title={
+                            project.status === 'draft'
+                              ? 'Edit article'
+                              : 'Return to draft before editing'
+                          }
+                          aria-label={`Edit ${project.title}`}
+                          onClick={() => {
+                            setNotice('')
+                            setEditingId(project.id)
+                          }}
+                        >
+                          <i
+                            className="bi bi-pencil-square"
+                            aria-hidden="true"
+                          ></i>
+                        </button>
+
+                        {project.status === 'published' && (
+                          <Link
+                            className="admin-project-icon-button"
+                            to={`/projects/${project.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="View public article"
+                            aria-label={`View ${project.title} (opens in a new tab)`}
+                          >
+                            <i
+                              className="bi bi-eye"
+                              aria-hidden="true"
+                            ></i>
+                          </Link>
+                        )}
+
+                        <ProjectPublication
+                          key={`${project.id}:${project.updatedAt}`}
+                          project={project}
+                          onChanged={updateProject}
+                          onSessionExpired={onSessionExpired}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+
+                {visible.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="admin-projects-empty">
+                      {state.projects.length === 0
+                        ? 'No projects yet.'
+                        : 'No projects match your search or filter.'}
+                    </td>
+                  </tr>
                 )}
-              </div>
+              </tbody>
+            </table>
+          </div>
 
-              <p className="admin-message-text">
-                {project.subtitle}
-              </p>
-
-              <div className="admin-message-actions">
-                {project.status === 'draft' && (
-                  <button
-                    className="admin-button"
-                    type="button"
-                    aria-label={`Edit article: ${project.title}`}
-                    onClick={() => {
-                      setNotice('')
-                      setEditingId(project.id)
-                    }}
-                  >
-                    Edit article
-                  </button>
-                )}
-
-                <ProjectPublication
-                  key={`${project.id}:${project.updatedAt}`}
-                  project={project}
-                  onChanged={handleSaved}
-                  onSessionExpired={onSessionExpired}
-                />
-              </div>
-
-              {project.status === 'published' && (
-                <p>
-                  Return this article to draft before editing it.
-                </p>
-              )}
-            </details>
-          ))}
-        </>
+          <p className="admin-projects-footer">
+            Showing {visible.length} of {state.projects.length} loaded articles.
+          </p>
+        </div>
       )}
     </div>
   )
