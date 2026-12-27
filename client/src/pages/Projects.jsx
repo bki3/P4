@@ -31,8 +31,7 @@ function buildSections(projects) {
       .filter(Boolean),
   }))
 
-  // Include every remaining project returned by the public API.
-  // New project IDs no longer need to be added to this file.
+  // Include new projects returned by the public API.
   const otherProjects = projects.filter(
     (project) => !assignedIds.has(project.id),
   )
@@ -84,14 +83,6 @@ function ProjectCard({ project }) {
           )}
 
           <h3>{project.title}</h3>
-
-          <span className="project-mosaic-action">
-            View Project
-            <i
-              className="bi bi-arrow-up-right"
-              aria-hidden="true"
-            ></i>
-          </span>
         </div>
       </Link>
     </article>
