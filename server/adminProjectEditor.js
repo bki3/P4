@@ -246,6 +246,179 @@ function createProjectEditorRouter({ database }) {
     }
   }
 
+  // POST /api/admin/projects
+  // The admin guard and JSON/Origin checks run before this router.
+  // New records always start as drafts with a server-assigned ID.
+  router.post('/', async (req, res) => {
+    let title
+    let category
+
+    try {
+      const body = object(req.body, 'New project')
+
+      if (Object.keys(body).some((key) => !['title', 'category'].includes(key))) {
+        throw new Error('Send only a title and category for a new project.')
+      }
+
+      title = text(body.title, 'Title', 150, true)
+      category = text(body.category, 'Category', 100, true)
+    } catch (error) {
+      return res.status(400).json({ message: error.message })
+    }
+
+    try {
+      // A unique index also protects against simultaneous creation requests.
+      await projects.createIndex({ id: 1 }, { unique: true })
+
+      const latest = await projects.findOne(
+        {},
+        { sort: { id: -1 }, projection: { _id: 0, id: 1 } },
+      )
+      const highestId = latest?.id ?? 0
+
+      if (!Number.isSafeInteger(highestId) || highestId < 0) {
+        throw new Error('Invalid project ID sequence.')
+      }
+
+      // Keep this counter after deletion, so IDs assigned here are not reused.
+      const counters = database.collection('cmsCounters')
+      const counterKey = { _id: 'projectId' }
+
+      try {
+        await counters.updateOne(
+          counterKey,
+          { $max: { value: highestId } },
+          { upsert: true },
+        )
+      } catch (error) {
+        // Two first-time requests can both try to create the counter.
+        if (error.code !== 11000) throw error
+        await counters.updateOne(counterKey, { $max: { value: highestId } })
+      }
+
+      const sequence = await counters.findOneAndUpdate(
+        { ...counterKey, value: { $lt: Number.MAX_SAFE_INTEGER } },
+        { $inc: { value: 1 } },
+        { returnDocument: 'after' },
+      )
+
+      if (!sequence || !Number.isSafeInteger(sequence.value)) {
+        throw new Error('No project ID available.')
+      }
+
+      const lastInOrder = await projects.findOne(
+        {},
+        { sort: { sortOrder: -1 }, projection: { _id: 0, sortOrder: 1 } },
+      )
+      const sortOrder = Number.isSafeInteger(lastInOrder?.sortOrder)
+        ? lastInOrder.sortOrder + 1
+        : 0
+
+      const now = new Date()
+      const project = {
+        id: sequence.value,
+        title,
+        subtitle: '',
+        category,
+        tags: [],
+        date: '',
+        readTime: '',
+        featuredImage: '',
+        imageAlt: '',
+        overview: [],
+        features: [],
+        technologies: [],
+        detailedContent: {
+          planning: '',
+          implementation: '',
+          challenges: '',
+          results: '',
+        },
+        links: { live: '', github: '', download: '' },
+        status: 'draft',
+        isPlaceholder: false,
+        sortOrder,
+        createdAt: now,
+        updatedAt: now,
+      }
+
+      await projects.insertOne(project)
+
+      // Match the shape returned by the existing editing endpoints.
+      const result = {}
+      for (const [key, include] of Object.entries(projection)) {
+        if (include === 1) result[key] = project[key]
+      }
+
+      return res.status(201).json({ created: true, project: result })
+    } catch {
+      console.error('Could not create project draft.')
+      return res.status(503).json({
+        message:
+          'Creation could not be confirmed. Refresh the project list before trying again.',
+      })
+    }
+  })
+
+  // DELETE /api/admin/projects/:id
+  // Require the version shown to the admin so a stale list cannot delete
+  // a project that someone has just edited or published.
+  router.delete('/:id', async (req, res) => {
+    const id = projectId(req.params.id)
+
+    if (id === null) {
+      return res.status(400).json({ message: 'Invalid project ID.' })
+    }
+
+    let version
+
+    try {
+      const body = object(req.body, 'Delete request')
+      if (Object.keys(body).some((key) => key !== 'expectedUpdatedAt')) {
+        throw new Error('Send only the saved version when deleting.')
+      }
+
+      const expectedUpdatedAt = text(body.expectedUpdatedAt, 'Saved version', 40, true)
+      version = new Date(expectedUpdatedAt)
+
+      if (
+        !Number.isFinite(version.getTime()) ||
+        version.toISOString() !== expectedUpdatedAt
+      ) {
+        throw new Error('Refresh the project list before deleting.')
+      }
+    } catch (error) {
+      return res.status(400).json({ message: error.message })
+    }
+
+    try {
+      const result = await projects.deleteOne({ id, updatedAt: version })
+
+      if (result.deletedCount === 1) {
+        return res.json({ deleted: true, id })
+      }
+
+      const existing = await projects.findOne(
+        { id },
+        { projection: { _id: 0, id: 1 } },
+      )
+
+      if (!existing) {
+        return res.status(404).json({ message: 'Project not found.' })
+      }
+
+      return res.status(409).json({
+        message: 'The project changed. Refresh the list before deleting it.',
+      })
+    } catch {
+      console.error('Could not delete project.')
+      return res.status(503).json({
+        message:
+          'Deletion could not be confirmed. Refresh the project list to check.',
+      })
+    }
+  })
+
   // GET /api/admin/projects/:id
   // Load the complete article for the editing form.
   router.get('/:id', async (req, res) => {
@@ -354,7 +527,7 @@ function createProjectEditorRouter({ database }) {
       })
     }
   })
-    // PATCH /api/admin/projects/:id/status
+  // PATCH /api/admin/projects/:id/status
   router.patch('/:id/status', async (req, res) => {
     const id = projectId(req.params.id)
 

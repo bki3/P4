@@ -5,8 +5,12 @@
 const path = require('node:path')
 const express = require('express')
 const { MongoClient } = require('mongodb')
+
 const createAdminRouter = require('./adminAuth.js')
 const createPublicProjectsRouter = require('./publicProjects.js')
+const {
+  createProjectMediaRouter,
+} = require('./projectUploads.js')
 
 // Read private settings from server/.env.
 require('dotenv').config({
@@ -24,6 +28,8 @@ const port = Number(process.env.PORT || 5001)
 const contactReplyEmail =
   process.env.CONTACT_REPLY_EMAIL || 'bki@njit.edu'
 
+// Parse JSON requests.
+// Multipart file uploads are handled separately by Multer.
 app.use(express.json({ limit: '100kb' }))
 
 // ==================================================
@@ -56,7 +62,6 @@ async function startServer() {
   let client
 
   try {
-    // Reuse one MongoDB client for the application.
     client = new MongoClient(uri, {
       serverSelectionTimeoutMS: 10000,
     })
@@ -65,7 +70,6 @@ async function startServer() {
 
     const database = client.db(databaseName)
 
-    // Confirm the database responds before accepting requests.
     await database.command({ ping: 1 })
 
     app.locals.db = database
@@ -73,8 +77,8 @@ async function startServer() {
     console.log('MongoDB Atlas connected successfully.')
 
     // ==============================================
-    // 4. REGISTER PRIVATE ADMIN ROUTES
-    // Must appear before the final 404 handler.
+    // 4. PRIVATE ADMIN ROUTES
+    // Includes login, messages, projects and uploads.
     // ==============================================
 
     app.use(
@@ -138,7 +142,6 @@ async function startServer() {
         submission[field] = value
       }
 
-      // Check the email format.
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submission.email)) {
         return res.status(400).json({
           message: 'Please enter a valid email address.',
@@ -190,13 +193,28 @@ async function startServer() {
         })
       }
     })
-        app.use(
+
+    // ==============================================
+    // 7. PUBLIC PROJECT ARTICLES
+    // Only published projects are returned.
+    // ==============================================
+
+    app.use(
       '/api/projects',
       createPublicProjectsRouter({ database }),
     )
 
     // ==============================================
-    // 7. UNKNOWN ROUTES
+    // 8. UPLOADED IMAGES AND PDF DOWNLOADS
+    // ==============================================
+
+    app.use(
+      '/api/media',
+      createProjectMediaRouter(),
+    )
+
+    // ==============================================
+    // 9. UNKNOWN ROUTES
     // Keep this after all registered API routes.
     // ==============================================
 
@@ -207,7 +225,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 8. HANDLE REQUEST ERRORS
+    // 10. HANDLE REQUEST ERRORS
     // ==============================================
 
     app.use((error, req, res, next) => {
@@ -215,7 +233,6 @@ async function startServer() {
         return next(error)
       }
 
-      // Return JSON for malformed or oversized request bodies.
       if (error.type === 'entity.parse.failed') {
         return res.status(400).json({
           message: 'Invalid JSON request.',
@@ -236,7 +253,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 9. START THE LOCAL DEVELOPMENT SERVER
+    // 11. START THE LOCAL DEVELOPMENT SERVER
     // ==============================================
 
     const server = app.listen(port, '127.0.0.1', () => {
@@ -256,7 +273,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 10. CLOSE CONNECTIONS WHEN STOPPING
+    // 12. CLOSE CONNECTIONS WHEN STOPPING
     // ==============================================
 
     let isShuttingDown = false
@@ -271,7 +288,10 @@ async function startServer() {
           await client.close()
           process.exit(0)
         } catch {
-          console.error('Could not close the database connection.')
+          console.error(
+            'Could not close the database connection.',
+          )
+
           process.exit(1)
         }
       })
@@ -280,7 +300,7 @@ async function startServer() {
     process.once('SIGINT', shutdown)
     process.once('SIGTERM', shutdown)
   } catch (error) {
-    // Do not print credentials, connection strings or session secrets.
+    // Never print credentials or private connection settings.
     console.error(
       'Backend startup failed:',
       error.name,

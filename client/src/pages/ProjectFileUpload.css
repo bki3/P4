@@ -1,0 +1,130 @@
+/* Upload card */
+.admin-shell .project-file-upload {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 16px 0;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-white);
+}
+
+/* Heading and icon */
+.admin-shell .project-file-upload-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-shell .project-file-upload-heading > i {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--color-ice);
+  color: var(--color-navy);
+  font-size: 1.2rem;
+}
+
+.admin-shell .project-file-upload h4 {
+  margin: 0 0 4px;
+  color: var(--color-navy);
+  font-size: 0.95rem;
+}
+
+.admin-shell .project-file-upload-heading p {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+/* Image preview */
+.admin-shell .project-file-preview {
+  margin: 0 0 16px;
+}
+
+.admin-shell .project-file-preview img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: 220px;
+  object-fit: contain;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-ice);
+}
+
+.admin-shell .project-file-preview figcaption {
+  margin-top: 6px;
+  color: var(--color-slate);
+  font-size: 0.75rem;
+}
+
+/* File picker */
+.admin-shell .project-file-picker {
+  display: grid;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.admin-shell .project-file-picker input {
+  width: 100%;
+  min-width: 0;
+  color: var(--color-slate);
+  font: inherit;
+}
+
+.admin-shell .project-file-picker input::file-selector-button {
+  margin-right: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-ice);
+  color: var(--color-navy);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Upload and cancel buttons */
+.admin-shell .project-file-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.admin-shell .project-file-upload-actions .admin-button {
+  gap: 8px;
+}
+
+.admin-shell .project-file-secondary {
+  border-color: var(--color-border);
+  background: var(--color-white);
+  color: var(--color-navy);
+}
+
+/* Selected filename and feedback */
+.admin-shell .project-file-selected {
+  margin: 10px 0 0;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .project-file-success {
+  margin: 12px 0 0;
+  color: #22633d;
+  font-size: 0.8rem;
+}
+
+/* Mobile */
+@media (max-width: 575px) {
+  .admin-shell .project-file-upload {
+    padding: 14px;
+  }
+
+  .admin-shell .project-file-preview img {
+    height: 180px;
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import ProjectFileUpload from './ProjectFileUpload.jsx'
 
 const developmentFields = [
   ['planning', 'Planning & Design'],
@@ -7,7 +8,7 @@ const developmentFields = [
   ['results', 'Results & Impact'],
 ]
 
-// A labelled text input or larger text area.
+// Reusable text input or text area.
 function Field({
   label,
   value,
@@ -31,7 +32,7 @@ function Field({
   )
 }
 
-// Convert database arrays into readable form fields.
+// Convert saved project data into editable form values.
 function editable(project) {
   return {
     title: project.title,
@@ -66,14 +67,23 @@ function ArticleForm({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [blocked, setBlocked] = useState(false)
+
+  const [imageUploading, setImageUploading] = useState(false)
+  const [documentUploading, setDocumentUploading] = useState(false)
+  const [imagePending, setImagePending] = useState(false)
+  const [documentPending, setDocumentPending] = useState(false)
+
   const submitting = useRef(false)
+
+  const uploading = imageUploading || documentUploading
+  const pending = imagePending || documentPending
 
   const dirty =
     JSON.stringify(form) !== JSON.stringify(editable(project))
 
-  // Warn before closing or refreshing with unsaved changes.
+  // Warn before leaving with unsaved changes or selected files.
   useEffect(() => {
-    if (!dirty) return
+    if (!dirty && !pending && !uploading) return
 
     function warn(event) {
       event.preventDefault()
@@ -85,7 +95,7 @@ function ArticleForm({
     return () => {
       window.removeEventListener('beforeunload', warn)
     }
-  }, [dirty])
+  }, [dirty, pending, uploading])
 
   function change(key, value) {
     setForm((previous) => ({
@@ -104,10 +114,10 @@ function ArticleForm({
   }
 
   function cancel() {
-    if (busy) return
+    if (busy || uploading) return
 
     if (
-      dirty &&
+      (dirty || pending) &&
       !window.confirm('Discard your unsaved project changes?')
     ) {
       return
@@ -119,7 +129,14 @@ function ArticleForm({
   async function save(event) {
     event.preventDefault()
 
-    if (submitting.current || blocked) return
+    if (submitting.current || blocked || uploading) return
+
+    if (pending) {
+      setError(
+        'Upload the selected files or cancel their selection before saving.',
+      )
+      return
+    }
 
     submitting.current = true
     setBusy(true)
@@ -198,7 +215,7 @@ function ArticleForm({
     <form
       className="project-editor"
       onSubmit={save}
-      aria-busy={busy}
+      aria-busy={busy || uploading}
     >
       <h3>Edit {project.title}</h3>
 
@@ -206,7 +223,7 @@ function ArticleForm({
         Save your changes as a draft. This does not publish the article.
       </p>
 
-      <fieldset disabled={busy}>
+      <fieldset disabled={busy || uploading}>
         <legend>Article details</legend>
 
         {[
@@ -217,7 +234,7 @@ function ArticleForm({
           ['readTime', 'Reading time, for example 5 min', 40, false],
           [
             'featuredImage',
-            'Image URL or path, for example /image/project.jpg',
+            'Image URL or path',
             2000,
             false,
           ],
@@ -233,9 +250,26 @@ function ArticleForm({
           />
         ))}
 
+        <ProjectFileUpload
+          kind="image"
+          value={form.featuredImage}
+          disabled={busy || documentUploading}
+          onBusyChange={setImageUploading}
+          onPendingChange={setImagePending}
+          onSessionExpired={onSessionExpired}
+          onUploaded={(url, filename) =>
+            setForm((previous) => ({
+              ...previous,
+              featuredImage: url,
+              imageAlt:
+                previous.imageAlt ||
+                filename.replace(/\.[^.]+$/, ''),
+            }))
+          }
+        />
+
         <p>
-          Use an existing image path or an HTTP(S) image URL.
-          File uploads will be added separately.
+          You can upload an image or enter an existing image URL above.
         </p>
 
         <Field
@@ -245,7 +279,7 @@ function ArticleForm({
         />
       </fieldset>
 
-      <fieldset disabled={busy}>
+      <fieldset disabled={busy || uploading}>
         <legend>Project Overview</legend>
 
         <p>Leave a blank line between paragraphs.</p>
@@ -258,7 +292,7 @@ function ArticleForm({
         />
       </fieldset>
 
-      <fieldset disabled={busy}>
+      <fieldset disabled={busy || uploading}>
         <legend>Key Features</legend>
 
         <p>
@@ -274,7 +308,7 @@ function ArticleForm({
         />
       </fieldset>
 
-      <fieldset disabled={busy}>
+      <fieldset disabled={busy || uploading}>
         <legend>Technologies Used</legend>
 
         {form.technologies.map((technology, index) => (
@@ -343,7 +377,7 @@ function ArticleForm({
         </button>
       </fieldset>
 
-      <fieldset disabled={busy}>
+      <fieldset disabled={busy || uploading}>
         <legend>Development Process</legend>
 
         {developmentFields.map(([key, label]) => (
@@ -363,7 +397,7 @@ function ArticleForm({
         ))}
       </fieldset>
 
-      <fieldset disabled={busy}>
+      <fieldset disabled={busy || uploading}>
         <legend>Project Links</legend>
 
         {[
@@ -385,7 +419,28 @@ function ArticleForm({
           />
         ))}
 
-        <p>Leave unavailable links empty.</p>
+        <ProjectFileUpload
+          kind="document"
+          value={form.links.download}
+          disabled={busy || imageUploading}
+          onBusyChange={setDocumentUploading}
+          onPendingChange={setDocumentPending}
+          onSessionExpired={onSessionExpired}
+          onUploaded={(url) =>
+            setForm((previous) => ({
+              ...previous,
+              links: {
+                ...previous.links,
+                download: url,
+              },
+            }))
+          }
+        />
+
+        <p>
+          Leave unavailable links empty.
+          An uploaded PDF fills the Download field.
+        </p>
 
         <label className="admin-password-toggle">
           <input
@@ -405,11 +460,17 @@ function ArticleForm({
         </p>
       )}
 
+      {pending && (
+        <p role="status">
+          Upload the selected files or cancel their selection before saving.
+        </p>
+      )}
+
       <div className="admin-message-actions">
         <button
           className="admin-button"
           type="submit"
-          disabled={busy || blocked}
+          disabled={busy || blocked || uploading || pending}
         >
           {busy ? 'Saving…' : 'Save draft'}
         </button>
@@ -417,7 +478,7 @@ function ArticleForm({
         <button
           className="admin-button"
           type="button"
-          disabled={busy}
+          disabled={busy || uploading}
           onClick={cancel}
         >
           Cancel
@@ -427,7 +488,7 @@ function ArticleForm({
   )
 }
 
-// Fetch the complete article before opening its form.
+// Load the complete draft before showing the editing form.
 function ProjectEditor({
   id,
   onSaved,

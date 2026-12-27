@@ -1,0 +1,76 @@
+/* Creation form and deletion controls for the admin Projects table. */
+.admin-shell .admin-project-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.admin-shell .admin-project-header-actions .admin-button { gap: 8px; }
+.admin-shell .admin-button.admin-project-secondary {
+  background: var(--color-white);
+  color: var(--color-navy);
+  border-color: var(--color-border);
+}
+.admin-shell .admin-button.admin-project-secondary:hover:not(:disabled) {
+  background: var(--color-ice);
+  border-color: var(--color-sky);
+}
+.admin-shell .admin-project-create {
+  margin-bottom: 20px;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-ice);
+}
+.admin-shell .admin-project-create h3 {
+  margin: 0 0 8px;
+  color: var(--color-navy);
+  font-size: 1.1rem;
+}
+.admin-shell .admin-project-create fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.admin-shell .admin-project-create-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  margin: 18px 0;
+}
+.admin-shell .admin-project-create-fields label {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--color-navy);
+}
+.admin-shell .admin-project-create-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-navy);
+  font: inherit;
+  font-weight: 400;
+}
+.admin-shell .admin-project-icon-button.is-danger {
+  background: #fff0f0;
+  color: #b42318;
+}
+.admin-shell .admin-project-icon-button.is-danger:hover:not(:disabled) {
+  background: #b42318;
+  color: #fff;
+}
+.admin-shell .admin-project-delete-control { flex-shrink: 0; }
+@media (max-width: 575px) {
+  .admin-shell .admin-project-create { padding: 16px; }
+  .admin-shell .admin-project-create-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

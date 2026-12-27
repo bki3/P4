@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 
 import ProjectEditor from './ProjectEditor.jsx'
 import ProjectPublication from './ProjectPublication.jsx'
+import { NewProjectForm, ProjectDelete } from './ProjectControls.jsx'
 import './AdminProjects.css'
+import './ProjectControls.css'
 
 function Thumbnail({ src }) {
   const [broken, setBroken] = useState(false)
@@ -48,6 +50,7 @@ function AdminProjects({ onSessionExpired }) {
   const [notice, setNotice] = useState('')
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
+  const [creating, setCreating] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -107,6 +110,7 @@ function AdminProjects({ onSessionExpired }) {
   }, [attempt, onSessionExpired])
 
   function refresh() {
+    setCreating(false)
     setNotice('')
     setState({ status: 'loading', projects: [] })
     setAttempt((value) => value + 1)
@@ -128,6 +132,26 @@ function AdminProjects({ onSessionExpired }) {
   function handleSaved(project) {
     updateProject(project)
     setEditingId(null)
+  }
+
+  function handleCreated(project) {
+    setState((previous) => ({
+      status: 'ready',
+      projects: [...previous.projects.filter((item) => item.id !== project.id), project],
+    }))
+    setCreating(false)
+    setSearch('')
+    setFilter('all')
+    setNotice(`Draft created: ${project.title}.`)
+    setEditingId(project.id)
+  }
+
+  function handleDeleted(id) {
+    setState((previous) => ({
+      ...previous,
+      projects: previous.projects.filter((project) => project.id !== id),
+    }))
+    setNotice(`Project #${id} deleted.`)
   }
 
   if (editingId !== null) {
@@ -163,19 +187,38 @@ function AdminProjects({ onSessionExpired }) {
         <div>
           <span className="admin-eyebrow">Content management</span>
           <h2 id="admin-projects-title">Project articles</h2>
-          <p>Review, edit, and publish your portfolio projects.</p>
+          <p>Create, edit, publish, and manage your portfolio projects.</p>
         </div>
 
-        <button
-          className="admin-button"
-          type="button"
-          onClick={refresh}
-          disabled={state.status === 'loading'}
-        >
-          <i className="bi bi-arrow-clockwise" aria-hidden="true"></i>
-          Refresh
-        </button>
+        <div className="admin-project-header-actions">
+          <button
+            className="admin-button admin-project-secondary"
+            type="button"
+            onClick={refresh}
+            disabled={state.status === 'loading' || creating}
+          >
+            <i className="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            Refresh
+          </button>
+          <button
+            className="admin-button"
+            type="button"
+            onClick={() => { setNotice(''); setCreating(true) }}
+            disabled={state.status !== 'ready' || creating}
+          >
+            <i className="bi bi-plus-lg" aria-hidden="true"></i>
+            New project
+          </button>
+        </div>
       </header>
+
+      {creating && (
+        <NewProjectForm
+          onCreated={handleCreated}
+          onCancel={() => { setCreating(false); refresh() }}
+          onSessionExpired={onSessionExpired}
+        />
+      )}
 
       {notice && (
         <p className="admin-projects-notice" role="status">
@@ -334,6 +377,13 @@ function AdminProjects({ onSessionExpired }) {
                             ></i>
                           </Link>
                         )}
+
+                        <ProjectDelete
+                          key={`delete:${project.id}:${project.updatedAt}`}
+                          project={project}
+                          onDeleted={handleDeleted}
+                          onSessionExpired={onSessionExpired}
+                        />
 
                         <ProjectPublication
                           key={`${project.id}:${project.updatedAt}`}
