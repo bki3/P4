@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import PageBanner from '../PageBanner.jsx'
 import HomeContact from '../HomeContact.jsx'
 
-// Preserve the existing project grouping and order.
+// Preserve the original groups and their existing display order.
 const projectSections = [
   {
     id: 'school-projects',
@@ -18,6 +18,36 @@ const projectSections = [
   },
 ]
 
+function buildSections(projects) {
+  const assignedIds = new Set(
+    projectSections.flatMap((section) => section.projectIds),
+  )
+
+  const sections = projectSections.map((section) => ({
+    id: section.id,
+    title: section.title,
+    projects: section.projectIds
+      .map((id) => projects.find((project) => project.id === id))
+      .filter(Boolean),
+  }))
+
+  // Include every remaining project returned by the public API.
+  // New project IDs no longer need to be added to this file.
+  const otherProjects = projects.filter(
+    (project) => !assignedIds.has(project.id),
+  )
+
+  if (otherProjects.length > 0) {
+    sections.push({
+      id: 'other-projects',
+      title: 'Other Projects',
+      projects: otherProjects,
+    })
+  }
+
+  return sections
+}
+
 function createRows(items) {
   const rows = []
 
@@ -29,6 +59,8 @@ function createRows(items) {
 }
 
 function ProjectCard({ project }) {
+  const image = project.featuredImage || '/image/project_banner.jpg'
+
   return (
     <article className="project-mosaic-card">
       <Link
@@ -37,7 +69,7 @@ function ProjectCard({ project }) {
       >
         <div className="project-mosaic-image">
           <img
-            src={project.featuredImage}
+            src={image}
             alt=""
             loading="lazy"
             decoding="async"
@@ -88,7 +120,16 @@ function Projects() {
 
         if (!active) return
 
-        if (!response.ok || !Array.isArray(result?.projects)) {
+        if (
+          !response.ok ||
+          !Array.isArray(result?.projects) ||
+          !result.projects.every((project) =>
+            project &&
+            Number.isSafeInteger(project.id) &&
+            project.id > 0 &&
+            typeof project.title === 'string',
+          )
+        ) {
           throw new Error('Unable to load projects.')
         }
 
@@ -119,6 +160,8 @@ function Projects() {
     setAttempt((value) => value + 1)
   }
 
+  const sections = buildSections(state.projects)
+
   return (
     <div className="projects-page">
       <PageBanner
@@ -148,14 +191,8 @@ function Projects() {
         )}
 
         {state.status === 'ready' &&
-          projectSections.map((section) => {
-            const sectionProjects = section.projectIds
-              .map((id) =>
-                state.projects.find((project) => project.id === id),
-              )
-              .filter(Boolean)
-
-            const rows = createRows(sectionProjects)
+          sections.map((section) => {
+            const rows = createRows(section.projects)
 
             return (
               <section
