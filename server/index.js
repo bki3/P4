@@ -8,9 +8,14 @@ const { MongoClient } = require('mongodb')
 
 const createAdminRouter = require('./adminAuth.js')
 const createPublicProjectsRouter = require('./publicProjects.js')
+
 const {
   createProjectMediaRouter,
 } = require('./projectUploads.js')
+
+const {
+  createPublicResumesRouter,
+} = require('./resumes.js')
 
 // Read private settings from server/.env.
 require('dotenv').config({
@@ -78,7 +83,7 @@ async function startServer() {
 
     // ==============================================
     // 4. PRIVATE ADMIN ROUTES
-    // Includes login, messages, projects and uploads.
+    // Login, messages, projects, uploads and resumes.
     // ==============================================
 
     app.use(
@@ -214,7 +219,17 @@ async function startServer() {
     )
 
     // ==============================================
-    // 9. UNKNOWN ROUTES
+    // 9. PUBLIC RESUMES
+    // Resume cards, PDF viewing and downloads.
+    // ==============================================
+
+    app.use(
+      '/api/resumes',
+      createPublicResumesRouter({ database }),
+    )
+
+    // ==============================================
+    // 10. UNKNOWN ROUTES
     // Keep this after all registered API routes.
     // ==============================================
 
@@ -225,7 +240,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 10. HANDLE REQUEST ERRORS
+    // 11. HANDLE REQUEST ERRORS
     // ==============================================
 
     app.use((error, req, res, next) => {
@@ -253,7 +268,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 11. START THE LOCAL DEVELOPMENT SERVER
+    // 12. START THE LOCAL DEVELOPMENT SERVER
     // ==============================================
 
     const server = app.listen(port, '127.0.0.1', () => {
@@ -273,7 +288,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 12. CLOSE CONNECTIONS WHEN STOPPING
+    // 13. CLOSE CONNECTIONS WHEN STOPPING
     // ==============================================
 
     let isShuttingDown = false

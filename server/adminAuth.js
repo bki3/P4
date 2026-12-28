@@ -12,9 +12,14 @@ const { randomBytes } = require('node:crypto')
 const argon2 = require('argon2')
 
 const createProjectEditorRouter = require('./adminProjectEditor.js')
+
 const {
   createProjectUploadsRouter,
 } = require('./projectUploads.js')
+
+const {
+  createAdminResumesRouter,
+} = require('./resumes.js')
 
 // Sessions expire after 30 minutes of inactivity,
 // with an absolute maximum duration of eight hours.
@@ -573,7 +578,17 @@ async function createAdminRouter({ client, database, store }) {
   )
 
   // ==============================================
-  // 17. UNKNOWN ADMIN ROUTES
+  // 17. RESUME MANAGEMENT
+  // These routes stay behind the admin login guard.
+  // ==============================================
+
+  router.use(
+    '/resumes',
+    createAdminResumesRouter({ database }),
+  )
+
+  // ==============================================
+  // 18. UNKNOWN ADMIN ROUTES
   // ==============================================
 
   router.use((req, res) => {
@@ -583,7 +598,7 @@ async function createAdminRouter({ client, database, store }) {
   })
 
   // ==============================================
-  // 18. HANDLE ERRORS
+  // 19. HANDLE ERRORS
   // ==============================================
 
   router.use((error, req, res, next) => {

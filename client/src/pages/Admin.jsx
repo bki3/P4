@@ -10,6 +10,7 @@ import {
 import AdminMessages from './AdminMessages.jsx'
 import AdminSummary from './AdminSummary.jsx'
 import AdminProjects from './AdminProjects.jsx'
+import AdminResumes from './AdminResumes.jsx'
 import './Admin.css'
 
 // ==================================================
@@ -20,6 +21,7 @@ function LoginForm({ onLogin }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+
   const submitting = useRef(false)
 
   async function handleSubmit(event) {
@@ -59,7 +61,8 @@ function LoginForm({ onLogin }) {
         !result.admin?.username
       ) {
         throw new Error(
-          result?.message || 'Unable to log in. Please try again.',
+          result?.message ||
+            'Unable to log in. Please try again.',
         )
       }
 
@@ -85,7 +88,9 @@ function LoginForm({ onLogin }) {
       className="admin-card admin-login-card"
       aria-labelledby="admin-login-title"
     >
-      <span className="admin-eyebrow">Private workspace</span>
+      <span className="admin-eyebrow">
+        Private workspace
+      </span>
 
       <h1 id="admin-login-title">Admin login</h1>
       <p>Sign in to manage your portfolio.</p>
@@ -134,7 +139,9 @@ function LoginForm({ onLogin }) {
         </label>
 
         <div role="alert" aria-atomic="true">
-          {error && <p className="admin-error">{error}</p>}
+          {error && (
+            <p className="admin-error">{error}</p>
+          )}
         </div>
 
         <button
@@ -156,6 +163,7 @@ function LoginForm({ onLogin }) {
 function Dashboard({ admin, onLogout }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
   const submitting = useRef(false)
 
   async function handleLogout() {
@@ -183,7 +191,8 @@ function Dashboard({ admin, onLogout }) {
         (!response.ok || result?.authenticated !== false)
       ) {
         throw new Error(
-          result?.message || 'Unable to log out. Please try again.',
+          result?.message ||
+            'Unable to log out. Please try again.',
         )
       }
 
@@ -203,7 +212,9 @@ function Dashboard({ admin, onLogout }) {
   return (
     <div className="admin-workspace">
       <aside className="admin-sidebar">
-        <p className="admin-sidebar-label">Portfolio CMS</p>
+        <p className="admin-sidebar-label">
+          Portfolio CMS
+        </p>
 
         <nav aria-label="Admin navigation">
           <Link
@@ -211,22 +222,51 @@ function Dashboard({ admin, onLogout }) {
             to="/admin"
             aria-current="page"
           >
-            <i className="bi bi-grid" aria-hidden="true"></i>
+            <i
+              className="bi bi-grid"
+              aria-hidden="true"
+            ></i>
             Dashboard
           </Link>
 
-          <a className="admin-nav-link" href="#admin-messages">
-            <i className="bi bi-envelope" aria-hidden="true"></i>
+          <a
+            className="admin-nav-link"
+            href="#admin-messages"
+          >
+            <i
+              className="bi bi-envelope"
+              aria-hidden="true"
+            ></i>
             Messages
           </a>
 
-          <a className="admin-nav-link" href="#admin-projects">
-            <i className="bi bi-folder" aria-hidden="true"></i>
+          <a
+            className="admin-nav-link"
+            href="#admin-projects"
+          >
+            <i
+              className="bi bi-folder"
+              aria-hidden="true"
+            ></i>
             Projects
           </a>
 
+          <a
+            className="admin-nav-link"
+            href="#admin-resumes"
+          >
+            <i
+              className="bi bi-file-earmark-person"
+              aria-hidden="true"
+            ></i>
+            Resumes
+          </a>
+
           <Link className="admin-nav-link" to="/">
-            <i className="bi bi-house" aria-hidden="true"></i>
+            <i
+              className="bi bi-house"
+              aria-hidden="true"
+            ></i>
             View website
           </Link>
         </nav>
@@ -243,10 +283,13 @@ function Dashboard({ admin, onLogout }) {
                 Private workspace
               </span>
 
-              <h1 id="admin-dashboard-title">Dashboard</h1>
+              <h1 id="admin-dashboard-title">
+                Dashboard
+              </h1>
 
               <p>
-                Signed in as <strong>{admin.username}</strong>.
+                Signed in as{' '}
+                <strong>{admin.username}</strong>.
               </p>
             </div>
 
@@ -261,17 +304,29 @@ function Dashboard({ admin, onLogout }) {
           </div>
 
           <div role="alert" aria-atomic="true">
-            {error && <p className="admin-error">{error}</p>}
+            {error && (
+              <p className="admin-error">{error}</p>
+            )}
           </div>
 
           <AdminSummary onSessionExpired={onLogout} />
 
           <div id="admin-messages">
-            <AdminMessages onSessionExpired={onLogout} />
+            <AdminMessages
+              onSessionExpired={onLogout}
+            />
           </div>
 
           <div id="admin-projects">
-            <AdminProjects onSessionExpired={onLogout} />
+            <AdminProjects
+              onSessionExpired={onLogout}
+            />
+          </div>
+
+          <div id="admin-resumes">
+            <AdminResumes
+              onSessionExpired={onLogout}
+            />
           </div>
         </section>
       </div>
@@ -362,9 +417,11 @@ function Admin() {
   }
 
   const checking =
-    auth.status === 'loading' || auth.path !== pathname
+    auth.status === 'loading' ||
+    auth.path !== pathname
 
-  const authenticated = auth.status === 'authenticated'
+  const authenticated =
+    auth.status === 'authenticated'
 
   return (
     <div className="admin-shell">
@@ -385,7 +442,9 @@ function Admin() {
           className="admin-card admin-login-card"
           aria-labelledby="admin-unavailable-title"
         >
-          <h1 id="admin-unavailable-title">Unable to connect</h1>
+          <h1 id="admin-unavailable-title">
+            Unable to connect
+          </h1>
 
           <p>
             Your login session could not be checked.
@@ -436,7 +495,10 @@ function Admin() {
                   }
                 />
               ) : (
-                <Navigate to="/admin/login" replace />
+                <Navigate
+                  to="/admin/login"
+                  replace
+                />
               )
             }
           />
@@ -445,7 +507,11 @@ function Admin() {
             path="*"
             element={
               <Navigate
-                to={authenticated ? '/admin' : '/admin/login'}
+                to={
+                  authenticated
+                    ? '/admin'
+                    : '/admin/login'
+                }
                 replace
               />
             }
