@@ -21,6 +21,10 @@ const {
   createAdminResumesRouter,
 } = require('./resumes.js')
 
+const {
+  createAdminServicesRouter,
+} = require('./services.js')
+
 // Sessions expire after 30 minutes of inactivity,
 // with an absolute maximum duration of eight hours.
 const cookieName = 'bi.admin.sid'
@@ -588,7 +592,17 @@ async function createAdminRouter({ client, database, store }) {
   )
 
   // ==============================================
-  // 18. UNKNOWN ADMIN ROUTES
+  // 18. SERVICE MANAGEMENT
+  // These routes stay behind the admin login guard.
+  // ==============================================
+
+  router.use(
+    '/services',
+    createAdminServicesRouter({ database }),
+  )
+
+  // ==============================================
+  // 19. UNKNOWN ADMIN ROUTES
   // ==============================================
 
   router.use((req, res) => {
@@ -598,7 +612,7 @@ async function createAdminRouter({ client, database, store }) {
   })
 
   // ==============================================
-  // 19. HANDLE ERRORS
+  // 20. HANDLE ERRORS
   // ==============================================
 
   router.use((error, req, res, next) => {

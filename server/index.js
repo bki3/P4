@@ -17,6 +17,10 @@ const {
   createPublicResumesRouter,
 } = require('./resumes.js')
 
+const {
+  createPublicServicesRouter,
+} = require('./services.js')
+
 // Read private settings from server/.env.
 require('dotenv').config({
   path: path.join(__dirname, '.env'),
@@ -83,7 +87,7 @@ async function startServer() {
 
     // ==============================================
     // 4. PRIVATE ADMIN ROUTES
-    // Login, messages, projects, uploads and resumes.
+    // Login, messages, projects, uploads, resumes and services.
     // ==============================================
 
     app.use(
@@ -229,7 +233,17 @@ async function startServer() {
     )
 
     // ==============================================
-    // 10. UNKNOWN ROUTES
+    // 10. PUBLIC SERVICES
+    // Content for the How I Can Help cards.
+    // ==============================================
+
+    app.use(
+      '/api/services',
+      createPublicServicesRouter({ database }),
+    )
+
+    // ==============================================
+    // 11. UNKNOWN ROUTES
     // Keep this after all registered API routes.
     // ==============================================
 
@@ -240,7 +254,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 11. HANDLE REQUEST ERRORS
+    // 12. HANDLE REQUEST ERRORS
     // ==============================================
 
     app.use((error, req, res, next) => {
@@ -268,7 +282,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 12. START THE LOCAL DEVELOPMENT SERVER
+    // 13. START THE LOCAL DEVELOPMENT SERVER
     // ==============================================
 
     const server = app.listen(port, '127.0.0.1', () => {
@@ -288,7 +302,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 13. CLOSE CONNECTIONS WHEN STOPPING
+    // 14. CLOSE CONNECTIONS WHEN STOPPING
     // ==============================================
 
     let isShuttingDown = false

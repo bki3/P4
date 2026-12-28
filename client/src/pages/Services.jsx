@@ -4,26 +4,26 @@ import { useLocation } from 'react-router-dom'
 import PageBanner from '../PageBanner.jsx'
 import HomeContact from '../HomeContact.jsx'
 
-const services = [
-  {
-    title: 'Web & Backend Development',
-    icon: 'bi-code-slash',
-    description:
-      'Building responsive websites, server logic, and database-connected applications using React, Node.js, PHP, and Django.',
-  },
-  {
-    title: 'Data & Databases',
-    icon: 'bi-database',
-    description:
-      'Organizing application data, working with MongoDB and MySQL, and developing skills in data preparation and reporting.',
-  },
-  {
-    title: 'IT Support',
-    icon: 'bi-pc-display',
-    description:
-      'Helping troubleshoot software, connectivity, and everyday computer problems with clear communication and practical solutions.',
-  },
+const serviceIds = [
+  'web-development',
+  'data-databases',
+  'it-support',
 ]
+
+function validService(service) {
+  return Boolean(
+    service &&
+    serviceIds.includes(service.id) &&
+    typeof service.title === 'string' &&
+    service.title.trim() &&
+    service.title.length <= 100 &&
+    typeof service.description === 'string' &&
+    service.description.trim() &&
+    service.description.length <= 500 &&
+    typeof service.icon === 'string' &&
+    /^bi-[a-z0-9-]+$/.test(service.icon),
+  )
+}
 
 // IDs stay the same when a job title is edited.
 const resumeIds = [
@@ -64,24 +64,22 @@ function validResume(resume) {
   )
 }
 
-function Services() {
-  const { hash } = useLocation()
-
+// Each section loads independently and has its own retry button.
+function usePublicCards(url, field, ids, isValid) {
   const [state, setState] = useState({
     status: 'loading',
-    resumes: [],
+    items: [],
   })
 
   const [attempt, setAttempt] = useState(0)
 
-  // Load saved titles, descriptions, and PDF availability.
   useEffect(() => {
     const controller = new AbortController()
     let active = true
 
-    async function loadResumes() {
+    async function load() {
       try {
-        const response = await fetch('/api/resumes', {
+        const response = await fetch(url, {
           cache: 'no-store',
           signal: controller.signal,
         })
@@ -90,43 +88,72 @@ function Services() {
 
         if (!active) return
 
+        const items = result?.[field]
+
         if (
           !response.ok ||
-          !Array.isArray(result?.resumes) ||
-          result.resumes.length !== resumeIds.length ||
-          !result.resumes.every(validResume) ||
+          !Array.isArray(items) ||
+          items.length !== ids.length ||
+          !items.every(isValid) ||
           new Set(
-            result.resumes.map((resume) => resume.id),
-          ).size !== resumeIds.length
+            items.map((item) => item.id),
+          ).size !== ids.length
         ) {
-          throw new Error('Unable to load resumes.')
+          throw new Error('Content could not be loaded.')
         }
 
         setState({
           status: 'ready',
-          resumes: resumeIds.map((id) =>
-            result.resumes.find(
-              (resume) => resume.id === id,
-            ),
+          items: ids.map((id) =>
+            items.find((item) => item.id === id),
           ),
         })
       } catch {
         if (active) {
           setState({
             status: 'error',
-            resumes: [],
+            items: [],
           })
         }
       }
     }
 
-    loadResumes()
+    load()
 
     return () => {
       active = false
       controller.abort()
     }
-  }, [attempt])
+  }, [url, field, ids, isValid, attempt])
+
+  function retry() {
+    setState({
+      status: 'loading',
+      items: [],
+    })
+
+    setAttempt((value) => value + 1)
+  }
+
+  return [state, retry]
+}
+
+function Services() {
+  const { hash } = useLocation()
+
+  const [serviceState, retryServices] = usePublicCards(
+    '/api/services',
+    'services',
+    serviceIds,
+    validService,
+  )
+
+  const [resumeState, retryResumes] = usePublicCards(
+    '/api/resumes',
+    'resumes',
+    resumeIds,
+    validResume,
+  )
 
   // Support links such as /services#resumes.
   useEffect(() => {
@@ -145,15 +172,6 @@ function Services() {
 
     return () => cancelAnimationFrame(frame)
   }, [hash])
-
-  function retry() {
-    setState({
-      status: 'loading',
-      resumes: [],
-    })
-
-    setAttempt((value) => value + 1)
-  }
 
   return (
     <div className="services-page">
@@ -182,26 +200,49 @@ function Services() {
             </p>
           </header>
 
-          <div className="row g-4">
-            {services.map((service) => (
-              <div
-                className="col-12 col-md-6 col-lg-4"
-                key={service.title}
-              >
-                <article className="service-card">
-                  <span className="services-card-icon">
-                    <i
-                      className={`bi ${service.icon}`}
-                      aria-hidden="true"
-                    ></i>
-                  </span>
+          {serviceState.status === 'loading' && (
+            <p role="status">Loading services…</p>
+          )}
 
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
-                </article>
-              </div>
-            ))}
-          </div>
+          {serviceState.status === 'error' && (
+            <div role="alert">
+              <p>
+                Services could not be loaded.
+                Please try again.
+              </p>
+
+              <button
+                className="resume-view-button"
+                type="button"
+                onClick={retryServices}
+              >
+                Try again
+              </button>
+            </div>
+          )}
+
+          {serviceState.status === 'ready' && (
+            <div className="row g-4">
+              {serviceState.items.map((service) => (
+                <div
+                  className="col-12 col-md-6 col-lg-4"
+                  key={service.id}
+                >
+                  <article className="service-card">
+                    <span className="services-card-icon">
+                      <i
+                        className={`bi ${service.icon}`}
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+
+                    <h3>{service.title}</h3>
+                    <p>{service.description}</p>
+                  </article>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -224,11 +265,11 @@ function Services() {
             </p>
           </header>
 
-          {state.status === 'loading' && (
+          {resumeState.status === 'loading' && (
             <p role="status">Loading resumes…</p>
           )}
 
-          {state.status === 'error' && (
+          {resumeState.status === 'error' && (
             <div role="alert">
               <p>
                 Resumes could not be loaded.
@@ -238,16 +279,16 @@ function Services() {
               <button
                 className="resume-view-button"
                 type="button"
-                onClick={retry}
+                onClick={retryResumes}
               >
                 Try again
               </button>
             </div>
           )}
 
-          {state.status === 'ready' && (
+          {resumeState.status === 'ready' && (
             <div className="row g-4">
-              {state.resumes.map((resume) => (
+              {resumeState.items.map((resume) => (
                 <div
                   className="col-12 col-md-6 col-lg-4"
                   key={resume.id}

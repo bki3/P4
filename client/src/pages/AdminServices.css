@@ -1,0 +1,207 @@
+/* =========================================
+   1. SERVICES PANEL
+   ========================================= */
+
+.admin-shell .admin-services-panel {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-white);
+  scroll-margin-top: 24px;
+}
+
+.admin-shell .admin-services-panel > .admin-dashboard-heading {
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-shell .admin-services-panel .admin-dashboard-heading > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.admin-shell .admin-services-panel .admin-dashboard-heading p {
+  max-width: 600px;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+}
+
+/* =========================================
+   2. CARD LAYOUT
+   ========================================= */
+
+.admin-shell .admin-services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.admin-shell .admin-service-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-ice);
+}
+
+/* =========================================
+   3. ICON AND HEADING
+   ========================================= */
+
+.admin-shell .admin-service-card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 72px;
+  margin-bottom: 20px;
+}
+
+.admin-shell .admin-service-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-navy);
+  font-size: 1.15rem;
+}
+
+.admin-shell .admin-service-card-heading h3 {
+  min-width: 0;
+  margin: 4px 0 0;
+  color: var(--color-navy);
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   4. TITLE AND DESCRIPTION FIELDS
+   ========================================= */
+
+.admin-shell .admin-service-form {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+}
+
+.admin-shell .admin-service-form label {
+  color: var(--color-navy);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.admin-shell .admin-service-form :is(input, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-navy);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-service-form input {
+  min-height: 44px;
+  margin-bottom: 8px;
+}
+
+.admin-shell .admin-service-form textarea {
+  min-height: 160px;
+  resize: vertical;
+}
+
+.admin-shell .admin-service-form .admin-service-count {
+  margin: 0;
+  color: var(--color-slate);
+  font-size: 0.72rem;
+  text-align: right;
+}
+
+/* =========================================
+   5. SAVE BUTTON AND KEYBOARD FOCUS
+   ========================================= */
+
+.admin-shell .admin-service-form .admin-button {
+  justify-self: start;
+  min-height: 40px;
+  margin-top: 6px;
+  padding: 9px 14px;
+  font-size: 0.8rem;
+}
+
+.admin-shell .admin-service-card :is(input, textarea):disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.admin-shell .admin-services-panel :is(a, input, textarea, button):focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   6. SUCCESS AND ERROR FEEDBACK
+   ========================================= */
+
+.admin-shell .admin-services-notice {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #e8f6ed;
+  color: #22633d;
+  font-size: 0.85rem;
+}
+
+.admin-shell .admin-service-card .admin-error {
+  margin: 14px 0 0;
+}
+
+.admin-shell .admin-service-help {
+  margin: 10px 0 0;
+  color: var(--color-slate);
+  font-size: 0.75rem;
+}
+
+/* =========================================
+   7. TABLET AND MOBILE
+   ========================================= */
+
+@media (max-width: 1100px) {
+  .admin-shell .admin-services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .admin-shell .admin-services-panel {
+    padding: 16px;
+  }
+
+  .admin-shell .admin-services-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .admin-shell .admin-service-card {
+    padding: 16px;
+  }
+
+  .admin-shell .admin-service-card-heading {
+    min-height: 0;
+  }
+}
