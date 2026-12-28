@@ -1,5 +1,23 @@
 const express = require('express')
 
+// Preserve the original grouping for records without a saved group.
+function publicProject(project) {
+  const allowedGroups = ['school', 'personal', 'other']
+  let projectGroup = project.projectGroup
+
+  if (!allowedGroups.includes(projectGroup)) {
+    if ([2, 3, 4, 7].includes(project.id)) {
+      projectGroup = 'school'
+    } else if ([1, 5, 6, 8].includes(project.id)) {
+      projectGroup = 'personal'
+    } else {
+      projectGroup = 'other'
+    }
+  }
+
+  return { ...project, projectGroup }
+}
+
 function createPublicProjectsRouter({ database }) {
   const router = express.Router()
   const collection = database.collection('projects')
@@ -11,6 +29,7 @@ function createPublicProjectsRouter({ database }) {
     title: 1,
     subtitle: 1,
     category: 1,
+    projectGroup: 1,
     featuredImage: 1,
     imageAlt: 1,
     isPlaceholder: 1,
@@ -46,7 +65,9 @@ function createPublicProjectsRouter({ database }) {
         .limit(100)
         .toArray()
 
-      return res.json({ projects })
+      return res.json({
+        projects: projects.map(publicProject),
+      })
     } catch {
       console.error('Could not load public project list.')
 
@@ -84,7 +105,9 @@ function createPublicProjectsRouter({ database }) {
         })
       }
 
-      return res.json({ project })
+      return res.json({
+        project: publicProject(project),
+      })
     } catch {
       console.error('Could not load public project article.')
 

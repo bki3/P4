@@ -11,6 +11,7 @@ function createProjectEditorRouter({ database }) {
     title: 1,
     subtitle: 1,
     category: 1,
+    projectGroup: 1,
     tags: 1,
     date: 1,
     readTime: 1,
@@ -26,6 +27,35 @@ function createProjectEditorRouter({ database }) {
     updatedAt: 1,
   }
 
+  const allowedGroups = ['school', 'personal', 'other']
+
+  function validateGroup(value) {
+    if (!allowedGroups.includes(value)) {
+      throw new Error(
+        'Project group must be school, personal, or other.',
+      )
+    }
+
+    return value
+  }
+
+  // Supply a group for older records without changing saved data on reads.
+  function withProjectGroup(project) {
+    if (allowedGroups.includes(project.projectGroup)) {
+      return project
+    }
+
+    let projectGroup = 'other'
+
+    if ([2, 3, 4, 7].includes(project.id)) {
+      projectGroup = 'school'
+    } else if ([1, 5, 6, 8].includes(project.id)) {
+      projectGroup = 'personal'
+    }
+
+    return { ...project, projectGroup }
+  }
+
   function projectId(value) {
     const id = Number(value)
 
@@ -35,7 +65,11 @@ function createProjectEditorRouter({ database }) {
   }
 
   function object(value, label) {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    if (
+      !value ||
+      typeof value !== 'object' ||
+      Array.isArray(value)
+    ) {
       throw new Error(`${label} must be an object.`)
     }
 
@@ -75,7 +109,6 @@ function createProjectEditorRouter({ database }) {
 
     if (!clean) return ''
 
-    // Allow local public files, such as /image/project.jpg.
     if (
       /^\/(?!\/)/.test(clean) &&
       !/[\\\s\u0000-\u001f]/.test(clean)
@@ -103,7 +136,7 @@ function createProjectEditorRouter({ database }) {
     }
   }
 
-  // Validate every field before saving.
+  // Validate every editable field before saving.
   function validate(body) {
     object(body, 'Project')
 
@@ -111,6 +144,7 @@ function createProjectEditorRouter({ database }) {
       'title',
       'subtitle',
       'category',
+      'projectGroup',
       'tags',
       'date',
       'readTime',
@@ -201,6 +235,15 @@ function createProjectEditorRouter({ database }) {
         title: text(body.title, 'Title', 150, true),
         subtitle: text(body.subtitle, 'Subtitle', 500),
         category: text(body.category, 'Category', 100, true),
+
+        // Older editor requests can omit the group.
+        // Omitting it preserves the currently saved value.
+        ...(body.projectGroup === undefined
+          ? {}
+          : {
+              projectGroup: validateGroup(body.projectGroup),
+            }),
+
         tags: list(body.tags, 'Tags', 20, 60),
         date: text(body.date, 'Display date', 80),
         readTime: text(body.readTime, 'Reading time', 40),
@@ -246,41 +289,62 @@ function createProjectEditorRouter({ database }) {
     }
   }
 
+  // ==================================================
+  // CREATE A PROJECT
   // POST /api/admin/projects
-  // The admin guard and JSON/Origin checks run before this router.
-  // New records always start as drafts with a server-assigned ID.
+  // ==================================================
+
   router.post('/', async (req, res) => {
     let title
     let category
+    let projectGroup
 
     try {
       const body = object(req.body, 'New project')
 
-      if (Object.keys(body).some((key) => !['title', 'category'].includes(key))) {
-        throw new Error('Send only a title and category for a new project.')
+      if (
+        Object.keys(body).some(
+          (key) =>
+            !['title', 'category', 'projectGroup'].includes(key),
+        )
+      ) {
+        throw new Error(
+          'Send only a title, category, and optional projectGroup for a new project.',
+        )
       }
 
       title = text(body.title, 'Title', 150, true)
       category = text(body.category, 'Category', 100, true)
+
+      projectGroup = validateGroup(
+        body.projectGroup === undefined
+          ? 'other'
+          : body.projectGroup,
+      )
     } catch (error) {
-      return res.status(400).json({ message: error.message })
+      return res.status(400).json({
+        message: error.message,
+      })
     }
 
     try {
-      // A unique index also protects against simultaneous creation requests.
       await projects.createIndex({ id: 1 }, { unique: true })
 
       const latest = await projects.findOne(
         {},
-        { sort: { id: -1 }, projection: { _id: 0, id: 1 } },
+        {
+          sort: { id: -1 },
+          projection: { _id: 0, id: 1 },
+        },
       )
+
       const highestId = latest?.id ?? 0
 
       if (!Number.isSafeInteger(highestId) || highestId < 0) {
         throw new Error('Invalid project ID sequence.')
       }
 
-      // Keep this counter after deletion, so IDs assigned here are not reused.
+      // Retain the counter after deletion so new IDs are not reused.
       const counters = database.collection('cmsCounters')
       const counterKey = { _id: 'projectId' }
 
@@ -291,13 +355,19 @@ function createProjectEditorRouter({ database }) {
           { upsert: true },
         )
       } catch (error) {
-        // Two first-time requests can both try to create the counter.
         if (error.code !== 11000) throw error
-        await counters.updateOne(counterKey, { $max: { value: highestId } })
+
+        await counters.updateOne(
+          counterKey,
+          { $max: { value: highestId } },
+        )
       }
 
       const sequence = await counters.findOneAndUpdate(
-        { ...counterKey, value: { $lt: Number.MAX_SAFE_INTEGER } },
+        {
+          ...counterKey,
+          value: { $lt: Number.MAX_SAFE_INTEGER },
+        },
         { $inc: { value: 1 } },
         { returnDocument: 'after' },
       )
@@ -308,18 +378,24 @@ function createProjectEditorRouter({ database }) {
 
       const lastInOrder = await projects.findOne(
         {},
-        { sort: { sortOrder: -1 }, projection: { _id: 0, sortOrder: 1 } },
+        {
+          sort: { sortOrder: -1 },
+          projection: { _id: 0, sortOrder: 1 },
+        },
       )
+
       const sortOrder = Number.isSafeInteger(lastInOrder?.sortOrder)
         ? lastInOrder.sortOrder + 1
         : 0
 
       const now = new Date()
+
       const project = {
         id: sequence.value,
         title,
         subtitle: '',
         category,
+        projectGroup,
         tags: [],
         date: '',
         readTime: '',
@@ -334,7 +410,11 @@ function createProjectEditorRouter({ database }) {
           challenges: '',
           results: '',
         },
-        links: { live: '', github: '', download: '' },
+        links: {
+          live: '',
+          github: '',
+          download: '',
+        },
         status: 'draft',
         isPlaceholder: false,
         sortOrder,
@@ -344,15 +424,21 @@ function createProjectEditorRouter({ database }) {
 
       await projects.insertOne(project)
 
-      // Match the shape returned by the existing editing endpoints.
       const result = {}
+
       for (const [key, include] of Object.entries(projection)) {
-        if (include === 1) result[key] = project[key]
+        if (include === 1) {
+          result[key] = project[key]
+        }
       }
 
-      return res.status(201).json({ created: true, project: result })
+      return res.status(201).json({
+        created: true,
+        project: result,
+      })
     } catch {
       console.error('Could not create project draft.')
+
       return res.status(503).json({
         message:
           'Creation could not be confirmed. Refresh the project list before trying again.',
@@ -360,42 +446,69 @@ function createProjectEditorRouter({ database }) {
     }
   })
 
+  // ==================================================
+  // DELETE A PROJECT
   // DELETE /api/admin/projects/:id
-  // Require the version shown to the admin so a stale list cannot delete
-  // a project that someone has just edited or published.
+  // ==================================================
+
   router.delete('/:id', async (req, res) => {
     const id = projectId(req.params.id)
 
     if (id === null) {
-      return res.status(400).json({ message: 'Invalid project ID.' })
+      return res.status(400).json({
+        message: 'Invalid project ID.',
+      })
     }
 
     let version
 
     try {
       const body = object(req.body, 'Delete request')
-      if (Object.keys(body).some((key) => key !== 'expectedUpdatedAt')) {
-        throw new Error('Send only the saved version when deleting.')
+
+      if (
+        Object.keys(body).some(
+          (key) => key !== 'expectedUpdatedAt',
+        )
+      ) {
+        throw new Error(
+          'Send only the saved version when deleting.',
+        )
       }
 
-      const expectedUpdatedAt = text(body.expectedUpdatedAt, 'Saved version', 40, true)
+      const expectedUpdatedAt = text(
+        body.expectedUpdatedAt,
+        'Saved version',
+        40,
+        true,
+      )
+
       version = new Date(expectedUpdatedAt)
 
       if (
         !Number.isFinite(version.getTime()) ||
         version.toISOString() !== expectedUpdatedAt
       ) {
-        throw new Error('Refresh the project list before deleting.')
+        throw new Error(
+          'Refresh the project list before deleting.',
+        )
       }
     } catch (error) {
-      return res.status(400).json({ message: error.message })
+      return res.status(400).json({
+        message: error.message,
+      })
     }
 
     try {
-      const result = await projects.deleteOne({ id, updatedAt: version })
+      const result = await projects.deleteOne({
+        id,
+        updatedAt: version,
+      })
 
       if (result.deletedCount === 1) {
-        return res.json({ deleted: true, id })
+        return res.json({
+          deleted: true,
+          id,
+        })
       }
 
       const existing = await projects.findOne(
@@ -404,14 +517,18 @@ function createProjectEditorRouter({ database }) {
       )
 
       if (!existing) {
-        return res.status(404).json({ message: 'Project not found.' })
+        return res.status(404).json({
+          message: 'Project not found.',
+        })
       }
 
       return res.status(409).json({
-        message: 'The project changed. Refresh the list before deleting it.',
+        message:
+          'The project changed. Refresh the list before deleting it.',
       })
     } catch {
       console.error('Could not delete project.')
+
       return res.status(503).json({
         message:
           'Deletion could not be confirmed. Refresh the project list to check.',
@@ -419,8 +536,11 @@ function createProjectEditorRouter({ database }) {
     }
   })
 
+  // ==================================================
+  // LOAD THE COMPLETE ARTICLE
   // GET /api/admin/projects/:id
-  // Load the complete article for the editing form.
+  // ==================================================
+
   router.get('/:id', async (req, res) => {
     const id = projectId(req.params.id)
 
@@ -442,7 +562,9 @@ function createProjectEditorRouter({ database }) {
         })
       }
 
-      return res.json({ project })
+      return res.json({
+        project: withProjectGroup(project),
+      })
     } catch {
       console.error('Could not load project editor.')
 
@@ -453,8 +575,11 @@ function createProjectEditorRouter({ database }) {
     }
   })
 
+  // ==================================================
+  // SAVE A DRAFT
   // PUT /api/admin/projects/:id
-  // Save article changes while keeping the project a draft.
+  // ==================================================
+
   router.put('/:id', async (req, res) => {
     const id = projectId(req.params.id)
 
@@ -475,7 +600,6 @@ function createProjectEditorRouter({ database }) {
     }
 
     try {
-      // The version check prevents overwriting a newer edit.
       const project = await projects.findOneAndUpdate(
         {
           id,
@@ -516,7 +640,7 @@ function createProjectEditorRouter({ database }) {
 
       return res.json({
         saved: true,
-        project,
+        project: withProjectGroup(project),
       })
     } catch {
       console.error('Could not save project draft.')
@@ -527,7 +651,12 @@ function createProjectEditorRouter({ database }) {
       })
     }
   })
+
+  // ==================================================
+  // PUBLISH OR RETURN TO DRAFT
   // PATCH /api/admin/projects/:id/status
+  // ==================================================
+
   router.patch('/:id/status', async (req, res) => {
     const id = projectId(req.params.id)
 
@@ -603,7 +732,6 @@ function createProjectEditorRouter({ database }) {
           })
         }
 
-        // Validate the saved article before making it public.
         const article = {}
 
         for (const key of Object.keys(projection)) {
@@ -615,6 +743,7 @@ function createProjectEditorRouter({ database }) {
         try {
           changes = validate({
             ...article,
+            projectGroup: withProjectGroup(current).projectGroup,
             expectedUpdatedAt: body.expectedUpdatedAt,
           }).changes
 
@@ -658,7 +787,7 @@ function createProjectEditorRouter({ database }) {
 
       return res.json({
         saved: true,
-        project,
+        project: withProjectGroup(project),
       })
     } catch {
       console.error('Could not change project publication status.')

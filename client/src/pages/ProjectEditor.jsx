@@ -8,7 +8,6 @@ const developmentFields = [
   ['results', 'Results & Impact'],
 ]
 
-// Reusable text input or text area.
 function Field({
   label,
   value,
@@ -32,12 +31,12 @@ function Field({
   )
 }
 
-// Convert saved project data into editable form values.
 function editable(project) {
   return {
     title: project.title,
     subtitle: project.subtitle,
     category: project.category,
+    projectGroup: project.projectGroup || 'other',
     date: project.date,
     readTime: project.readTime,
     featuredImage: project.featuredImage,
@@ -81,7 +80,6 @@ function ArticleForm({
   const dirty =
     JSON.stringify(form) !== JSON.stringify(editable(project))
 
-  // Warn before leaving with unsaved changes or selected files.
   useEffect(() => {
     if (!dirty && !pending && !uploading) return
 
@@ -249,6 +247,22 @@ function ArticleForm({
             onChange={(value) => change(key, value)}
           />
         ))}
+
+        <label className="project-editor-field">
+          <span>Project group</span>
+
+          <select
+            className="project-editor-group-select"
+            value={form.projectGroup}
+            onChange={(event) =>
+              change('projectGroup', event.target.value)
+            }
+          >
+            <option value="school">School Projects</option>
+            <option value="personal">Personal Projects</option>
+            <option value="other">Other Projects</option>
+          </select>
+        </label>
 
         <ProjectFileUpload
           kind="image"
@@ -488,7 +502,6 @@ function ArticleForm({
   )
 }
 
-// Load the complete draft before showing the editing form.
 function ProjectEditor({
   id,
   onSaved,

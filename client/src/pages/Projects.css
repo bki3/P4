@@ -1,0 +1,127 @@
+/* Center the projects with equal left and right margins */
+.projects-page > .container.project-collections {
+  box-sizing: border-box;
+  width: calc(100% - 48px);
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Three equal cards per row on desktop */
+.projects-page .project-uniform-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+/* All cards have the same height */
+.projects-page .project-uniform-card {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 280px;
+  margin: 0;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-navy);
+}
+
+.projects-page .project-uniform-card:hover {
+  border-color: var(--color-sky);
+  box-shadow: 0 6px 20px rgb(6 32 43 / 12%);
+}
+
+/* The entire card stays clickable */
+.projects-page .project-uniform-link {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  border-radius: 10px;
+  color: var(--color-white);
+  text-decoration: none;
+}
+
+.projects-page .project-uniform-link:focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 4px;
+}
+
+/* Every image has the same height */
+.projects-page .project-uniform-image {
+  position: relative;
+  flex: 0 0 160px;
+  width: 100%;
+  height: 160px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--color-ice);
+}
+
+.projects-page .project-uniform-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: cover;
+}
+
+.projects-page .project-uniform-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 2px;
+}
+
+/* Keep long titles within the card */
+.projects-page .project-uniform-content h3 {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-white);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.projects-page .project-uniform-placeholder {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--color-ice);
+  color: var(--color-navy);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+/* Two cards per row on tablets */
+@media (max-width: 991px) {
+  .projects-page .project-uniform-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* One centered card per row on phones */
+@media (max-width: 575px) {
+  .projects-page .project-uniform-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .projects-page .project-uniform-card {
+    max-width: 360px;
+    justify-self: center;
+  }
+}
