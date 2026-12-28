@@ -1,9 +1,10 @@
+import { useEffect, useState } from 'react'
+
 import PageBanner from '../PageBanner.jsx'
 import HomeContact from '../HomeContact.jsx'
 
 // ==================================================
 // 1. EDUCATION
-// Listed from current studies to earlier qualifications.
 // ==================================================
 
 const education = [
@@ -37,76 +38,129 @@ const education = [
 ]
 
 // ==================================================
-// 2. TECHNICAL SKILLS
-// Values control the visible bars and accessible values.
-// Card numbers are generated from the group order.
+// 2. TECHNICAL SKILL VALIDATION
 // ==================================================
 
-const skillGroups = [
-  {
-    title: 'Frontend Development',
-    technologies: [
-      { name: 'HTML5', value: 90 },
-      { name: 'CSS', value: 90 },
-      { name: 'Bootstrap', value: 85 },
-      { name: 'JavaScript', value: 85 },
-      { name: 'React', value: 80 },
-      { name: 'Next.js', value: 75 },
-    ],
-  },
-  {
-    title: 'Backend Development',
-    technologies: [
-      { name: 'Node.js', value: 85 },
-      { name: 'Express', value: 85 },
-      { name: 'PHP', value: 85 },
-      { name: 'Python', value: 80 },
-      { name: 'Django', value: 80 },
-    ],
-  },
-  {
-    title: 'Databases',
-    technologies: [
-      { name: 'MongoDB', value: 85 },
-      { name: 'MySQL', value: 85 },
-      { name: 'MongoDB Compass', value: 80 },
-    ],
-  },
-  {
-    title: 'Cloud & AI',
-    technologies: [
-      { name: 'Cloud Fundamentals', value: 75 },
-      { name: 'Generative AI', value: 80 },
-      { name: 'AI-Assisted Development', value: 80 },
-    ],
-  },
-  {
-    title: 'Development Workflow',
-    technologies: [
-      { name: 'Git', value: 85 },
-      { name: 'GitHub', value: 90 },
-      { name: 'VS Code', value: 90 },
-      { name: 'npm', value: 85 },
-      { name: 'Vite', value: 80 },
-    ],
-  },
-  {
-    title: 'API Development & Testing',
-    technologies: [
-      { name: 'REST APIs', value: 85 },
-      { name: 'JSON', value: 90 },
-      { name: 'CRUD', value: 85 },
-      { name: 'API Testing', value: 80 },
-    ],
-  },
+const groupIds = [
+  'frontend-development',
+  'backend-development',
+  'databases',
+  'cloud-ai',
+  'development-workflow',
+  'api-development-testing',
 ]
+
+function validSkillGroup(group) {
+  if (
+    !group ||
+    !groupIds.includes(group.id) ||
+    typeof group.title !== 'string' ||
+    !group.title.trim() ||
+    group.title.length > 100 ||
+    !Array.isArray(group.technologies) ||
+    group.technologies.length > 30
+  ) {
+    return false
+  }
+
+  const names = new Set()
+
+  for (const item of group.technologies) {
+    if (
+      !item ||
+      typeof item.name !== 'string' ||
+      !item.name.trim() ||
+      item.name.trim().length > 60 ||
+      !Number.isInteger(item.value) ||
+      item.value < 0 ||
+      item.value > 100
+    ) {
+      return false
+    }
+
+    const name = item.name.trim().toLowerCase()
+
+    if (names.has(name)) return false
+    names.add(name)
+  }
+
+  return true
+}
 
 // ==================================================
 // 3. SKILLS PAGE
-// Banner → Education → Technical Skills → Contact.
 // ==================================================
 
 function Skills() {
+  const [state, setState] = useState({
+    status: 'loading',
+    groups: [],
+  })
+
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    async function load() {
+      try {
+        const response = await fetch('/api/skills', {
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+
+        const result = await response.json().catch(() => null)
+
+        if (!active) return
+
+        if (
+          !response.ok ||
+          !Array.isArray(result?.skillGroups) ||
+          result.skillGroups.length !== groupIds.length ||
+          !result.skillGroups.every(validSkillGroup) ||
+          new Set(
+            result.skillGroups.map((group) => group.id),
+          ).size !== groupIds.length
+        ) {
+          throw new Error('Unable to load skills.')
+        }
+
+        setState({
+          status: 'ready',
+          groups: groupIds.map((id) =>
+            result.skillGroups.find(
+              (group) => group.id === id,
+            ),
+          ),
+        })
+      } catch {
+        if (active) {
+          setState({
+            status: 'error',
+            groups: [],
+          })
+        }
+      }
+    }
+
+    load()
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [attempt])
+
+  function retry() {
+    setState({
+      status: 'loading',
+      groups: [],
+    })
+
+    setAttempt((value) => value + 1)
+  }
+
   return (
     <div className="skills-page">
       <PageBanner
@@ -116,7 +170,6 @@ function Skills() {
         buttonLink="/services#resumes"
       />
 
-      {/* Education cards */}
       <section
         className="skills-education"
         aria-labelledby="education-title"
@@ -191,7 +244,6 @@ function Skills() {
         </div>
       </section>
 
-      {/* Technical skills with numbered navy headers */}
       <section
         className="skills-details"
         aria-labelledby="technical-skills-title"
@@ -218,62 +270,89 @@ function Skills() {
             </p>
           </div>
 
-          <div className="toolkit-grid">
-            {skillGroups.map((group, index) => (
-              <article
-                className="toolkit-card"
-                key={group.title}
-                aria-labelledby={`toolkit-group-${index}`}
+          {state.status === 'loading' && (
+            <p role="status">Loading skills…</p>
+          )}
+
+          {state.status === 'error' && (
+            <div role="alert">
+              <p>
+                Skills could not be loaded.
+                Please try again.
+              </p>
+
+              <button
+                className="btn project-article-button"
+                type="button"
+                onClick={retry}
               >
-                <header className="toolkit-card-header">
-                  <span
-                    className="toolkit-number"
-                    aria-hidden="true"
-                  >
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
+                Try again
+              </button>
+            </div>
+          )}
 
-                  <h3 id={`toolkit-group-${index}`}>
-                    {group.title}
-                  </h3>
-                </header>
-
-                <ul
-                  className="toolkit-list"
-                  aria-label={`${group.title} skills`}
+          {state.status === 'ready' && (
+            <div className="toolkit-grid">
+              {state.groups.map((group, index) => (
+                <article
+                  className="toolkit-card"
+                  key={group.id}
+                  aria-labelledby={`toolkit-group-${group.id}`}
                 >
-                  {group.technologies.map((technology) => (
-                    <li key={technology.name}>
-                      <div className="toolkit-skill-label">
-                        <span>{technology.name}</span>
+                  <header className="toolkit-card-header">
+                    <span
+                      className="toolkit-number"
+                      aria-hidden="true"
+                    >
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
 
-                        <span className="toolkit-percentage">
-                          {technology.value}%
-                        </span>
-                      </div>
+                    <h3 id={`toolkit-group-${group.id}`}>
+                      {group.title}
+                    </h3>
+                  </header>
 
-                      <div
-                        className="toolkit-track"
-                        role="progressbar"
-                        aria-label={`${technology.name} confidence`}
-                        aria-describedby="skills-assessment-note"
-                        aria-valuenow={technology.value}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                      >
+                  <ul
+                    className="toolkit-list"
+                    aria-label={`${group.title} skills`}
+                  >
+                    {group.technologies.length === 0 && (
+                      <li>Skills will be added soon.</li>
+                    )}
+
+                    {group.technologies.map((technology) => (
+                      <li key={technology.name}>
+                        <div className="toolkit-skill-label">
+                          <span>{technology.name}</span>
+
+                          <span className="toolkit-percentage">
+                            {technology.value}%
+                          </span>
+                        </div>
+
                         <div
-                          className="toolkit-fill"
-                          style={{
-                            width: `${technology.value}%`,
-                          }}
-                        ></div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
+                          className="toolkit-track"
+                          role="progressbar"
+                          aria-label={`${technology.name} confidence`}
+                          aria-describedby="skills-assessment-note"
+                          aria-valuenow={technology.value}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                        >
+                          <div
+                            className="toolkit-fill"
+                            style={{
+                              width: `${technology.value}%`,
+                            }}
+                          ></div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

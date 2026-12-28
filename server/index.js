@@ -21,6 +21,10 @@ const {
   createPublicServicesRouter,
 } = require('./services.js')
 
+const {
+  createPublicSkillsRouter,
+} = require('./skills.js')
+
 // Read private settings from server/.env.
 require('dotenv').config({
   path: path.join(__dirname, '.env'),
@@ -87,7 +91,8 @@ async function startServer() {
 
     // ==============================================
     // 4. PRIVATE ADMIN ROUTES
-    // Login, messages, projects, uploads, resumes and services.
+    // Login, messages, projects, uploads, resumes,
+    // services and skills.
     // ==============================================
 
     app.use(
@@ -243,7 +248,17 @@ async function startServer() {
     )
 
     // ==============================================
-    // 11. UNKNOWN ROUTES
+    // 11. PUBLIC TECHNICAL SKILLS
+    // Content for the Technical Skills categories.
+    // ==============================================
+
+    app.use(
+      '/api/skills',
+      createPublicSkillsRouter({ database }),
+    )
+
+    // ==============================================
+    // 12. UNKNOWN ROUTES
     // Keep this after all registered API routes.
     // ==============================================
 
@@ -254,7 +269,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 12. HANDLE REQUEST ERRORS
+    // 13. HANDLE REQUEST ERRORS
     // ==============================================
 
     app.use((error, req, res, next) => {
@@ -282,7 +297,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 13. START THE LOCAL DEVELOPMENT SERVER
+    // 14. START THE LOCAL DEVELOPMENT SERVER
     // ==============================================
 
     const server = app.listen(port, '127.0.0.1', () => {
@@ -302,7 +317,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 14. CLOSE CONNECTIONS WHEN STOPPING
+    // 15. CLOSE CONNECTIONS WHEN STOPPING
     // ==============================================
 
     let isShuttingDown = false

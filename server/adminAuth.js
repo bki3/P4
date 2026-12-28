@@ -25,6 +25,10 @@ const {
   createAdminServicesRouter,
 } = require('./services.js')
 
+const {
+  createAdminSkillsRouter,
+} = require('./skills.js')
+
 // Sessions expire after 30 minutes of inactivity,
 // with an absolute maximum duration of eight hours.
 const cookieName = 'bi.admin.sid'
@@ -81,7 +85,6 @@ async function createAdminRouter({ client, database, store }) {
     )
   })
 
-  // Unknown usernames still go through password verification.
   const dummyHash = await argon2.hash(randomBytes(32), {
     type: argon2.argon2id,
   })
@@ -114,8 +117,6 @@ async function createAdminRouter({ client, database, store }) {
       })
     }
 
-    // Only these two endpoints accept multipart file uploads.
-    // Their handlers remain behind the login guard below.
     const isFileUpload =
       req.method === 'POST' &&
       /^\/uploads\/(image|document)\/?$/.test(req.path)
@@ -563,7 +564,6 @@ async function createAdminRouter({ client, database, store }) {
 
   // ==============================================
   // 15. PROJECT EDITING AND PUBLICATION ROUTES
-  // Register this router only once.
   // ==============================================
 
   router.use(
@@ -573,7 +573,6 @@ async function createAdminRouter({ client, database, store }) {
 
   // ==============================================
   // 16. IMAGE AND PDF UPLOADS
-  // These routes stay behind the admin login guard.
   // ==============================================
 
   router.use(
@@ -583,7 +582,6 @@ async function createAdminRouter({ client, database, store }) {
 
   // ==============================================
   // 17. RESUME MANAGEMENT
-  // These routes stay behind the admin login guard.
   // ==============================================
 
   router.use(
@@ -593,7 +591,6 @@ async function createAdminRouter({ client, database, store }) {
 
   // ==============================================
   // 18. SERVICE MANAGEMENT
-  // These routes stay behind the admin login guard.
   // ==============================================
 
   router.use(
@@ -602,7 +599,17 @@ async function createAdminRouter({ client, database, store }) {
   )
 
   // ==============================================
-  // 19. UNKNOWN ADMIN ROUTES
+  // 19. SKILLS MANAGEMENT
+  // Protected by the admin login guard above.
+  // ==============================================
+
+  router.use(
+    '/skills',
+    createAdminSkillsRouter({ database }),
+  )
+
+  // ==============================================
+  // 20. UNKNOWN ADMIN ROUTES
   // ==============================================
 
   router.use((req, res) => {
@@ -612,7 +619,7 @@ async function createAdminRouter({ client, database, store }) {
   })
 
   // ==============================================
-  // 20. HANDLE ERRORS
+  // 21. HANDLE ERRORS
   // ==============================================
 
   router.use((error, req, res, next) => {

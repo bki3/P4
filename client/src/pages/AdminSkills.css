@@ -1,0 +1,268 @@
+/* =========================================
+   1. SKILLS PANEL
+   ========================================= */
+
+.admin-shell .admin-skills-panel {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-white);
+  scroll-margin-top: 24px;
+}
+
+.admin-shell .admin-skills-panel > .admin-dashboard-heading {
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-shell .admin-skills-panel .admin-dashboard-heading > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.admin-shell .admin-skills-panel .admin-dashboard-heading p {
+  max-width: 640px;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+}
+
+/* =========================================
+   2. CATEGORY CARDS
+   ========================================= */
+
+.admin-shell .admin-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.admin-shell .admin-skill-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-ice);
+}
+
+.admin-shell .admin-skill-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-bottom: 20px;
+}
+
+.admin-shell .admin-skill-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-navy);
+  color: var(--color-white);
+  font-size: 0.85rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-shell .admin-skill-card-heading h3 {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-navy);
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   3. CATEGORY TITLE AND SKILL FIELDS
+   ========================================= */
+
+.admin-shell .admin-skill-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+}
+
+.admin-shell .admin-skill-form > label {
+  color: var(--color-navy);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.admin-shell .admin-skill-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-navy);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.admin-shell .admin-skill-form > input {
+  margin-bottom: 8px;
+}
+
+.admin-shell .admin-skill-columns,
+.admin-shell .admin-skill-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px 44px;
+  gap: 10px;
+  align-items: center;
+}
+
+.admin-shell .admin-skill-columns {
+  color: var(--color-slate);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.admin-shell .admin-skill-rows {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-shell .admin-skill-row input[type='number'] {
+  padding-right: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   4. ADD, REMOVE AND SAVE BUTTONS
+   ========================================= */
+
+.admin-shell .admin-skill-remove {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #f3d8d5;
+  border-radius: 10px;
+  background: #fff1f0;
+  color: #b42318;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.admin-shell .admin-skill-remove:hover:not(:disabled) {
+  border-color: #b42318;
+  background: #b42318;
+  color: var(--color-white);
+}
+
+.admin-shell .admin-skill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-shell .admin-skill-actions .admin-button {
+  min-height: 42px;
+  padding: 9px 14px;
+  font-size: 0.8rem;
+}
+
+.admin-shell .admin-button.admin-skill-add {
+  background: var(--color-white);
+  color: var(--color-navy);
+}
+
+.admin-shell .admin-button.admin-skill-add:hover:not(:disabled) {
+  border-color: var(--color-sky);
+  background: var(--color-sky);
+}
+
+.admin-shell .admin-skill-form input:disabled,
+.admin-shell .admin-skill-remove:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.admin-shell .admin-skills-panel :is(input, button):focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   5. HELP AND SAVE FEEDBACK
+   ========================================= */
+
+.admin-shell .admin-skill-help {
+  margin: 0;
+  color: var(--color-slate);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-skill-card > .admin-skill-help,
+.admin-shell .admin-skill-card > .admin-error {
+  margin-top: 14px;
+}
+
+.admin-shell .admin-skills-notice {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #e8f6ed;
+  color: #22633d;
+  font-size: 0.85rem;
+}
+
+/* =========================================
+   6. TABLET AND MOBILE
+   ========================================= */
+
+@media (max-width: 1100px) {
+  .admin-shell .admin-skills-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 575px) {
+  .admin-shell .admin-skills-panel {
+    padding: 16px;
+  }
+
+  .admin-shell .admin-skill-card {
+    padding: 14px;
+  }
+
+  .admin-shell .admin-skill-columns,
+  .admin-shell .admin-skill-row {
+    grid-template-columns: minmax(0, 1fr) 76px 40px;
+    gap: 8px;
+  }
+
+  .admin-shell .admin-skill-columns {
+    font-size: 0.65rem;
+  }
+
+  .admin-shell .admin-skill-form input {
+    padding: 10px 8px;
+    font-size: 1rem;
+  }
+
+  .admin-shell .admin-skill-remove {
+    width: 40px;
+  }
+}

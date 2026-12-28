@@ -12,6 +12,7 @@ import AdminSummary from './AdminSummary.jsx'
 import AdminProjects from './AdminProjects.jsx'
 import AdminResumes from './AdminResumes.jsx'
 import AdminServices from './AdminServices.jsx'
+import AdminSkills from './AdminSkills.jsx'
 import './Admin.css'
 
 // ==================================================
@@ -274,6 +275,17 @@ function Dashboard({ admin, onLogout }) {
             Services
           </a>
 
+          <a
+            className="admin-nav-link"
+            href="#admin-skills"
+          >
+            <i
+              className="bi bi-code-slash"
+              aria-hidden="true"
+            ></i>
+            Skills
+          </a>
+
           <Link className="admin-nav-link" to="/">
             <i
               className="bi bi-house"
@@ -343,6 +355,12 @@ function Dashboard({ admin, onLogout }) {
 
           <div id="admin-services">
             <AdminServices
+              onSessionExpired={onLogout}
+            />
+          </div>
+
+          <div id="admin-skills">
+            <AdminSkills
               onSessionExpired={onLogout}
             />
           </div>
