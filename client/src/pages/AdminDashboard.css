@@ -403,3 +403,44 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Website content section */
+.admin-shell .dashboard-content-overview {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--dashboard-line, #e4ebef);
+}
+
+/* Separate management links */
+.admin-shell .dashboard-content-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-shell .dashboard-content-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #d5e2ea;
+  border-radius: 10px;
+  background: #fff;
+  color: #102d38;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.admin-shell .dashboard-content-link:hover {
+  border-color: #65b9e8;
+  background: #eaf5fd;
+  color: #102d38;
+  text-decoration: none;
+}
+
+.admin-shell .dashboard-content-link:focus-visible {
+  outline: 3px solid #65b9e8;
+  outline-offset: 3px;
+}

@@ -1,6 +1,127 @@
 const express = require('express')
+const path = require('node:path')
+const { stat } = require('node:fs/promises')
 
-// Use a consistent timezone for daily totals.
+const resumeIds = [
+  'data-engineer',
+  'backend-developer',
+  'it-support',
+]
+
+const uploadDirectory = path.join(
+  __dirname,
+  'storage',
+  'project-uploads',
+)
+
+const pdfPath = /^\/api\/media\/([a-f0-9]{64}\.pdf)$/
+
+async function resumeFileExists(record) {
+  const match =
+    typeof record?.file === 'string'
+      ? record.file.match(pdfPath)
+      : null
+
+  if (!match) return false
+
+  try {
+    const info = await stat(
+      path.join(uploadDirectory, match[1]),
+    )
+
+    return (
+      info.isFile() &&
+      info.size > 0 &&
+      info.size <= 10 * 1024 * 1024
+    )
+  } catch (error) {
+    if (['ENOENT', 'ENOTDIR'].includes(error.code)) {
+      return false
+    }
+
+    throw error
+  }
+}
+
+async function loadContentOverview(database) {
+  const [projectCounts, resumeRecords] = await Promise.all([
+    database
+      .collection('projects')
+      .aggregate(
+        [
+          {
+            $group: {
+              _id: null,
+              total: { $sum: 1 },
+              published: {
+                $sum: {
+                  $cond: [
+                    { $eq: ['$status', 'published'] },
+                    1,
+                    0,
+                  ],
+                },
+              },
+              drafts: {
+                $sum: {
+                  $cond: [
+                    { $eq: ['$status', 'draft'] },
+                    1,
+                    0,
+                  ],
+                },
+              },
+            },
+          },
+        ],
+        { maxTimeMS: 5000 },
+      )
+      .toArray(),
+
+    database
+      .collection('resumes')
+      .find(
+        { _id: { $in: resumeIds } },
+        {
+          projection: { file: 1 },
+          maxTimeMS: 5000,
+        },
+      )
+      .toArray(),
+  ])
+
+  const projects = projectCounts[0] || {
+    total: 0,
+    published: 0,
+    drafts: 0,
+  }
+
+  // Include all three resume slots, even before their first save.
+  const availability = await Promise.all(
+    resumeIds.map((id) =>
+      resumeFileExists(
+        resumeRecords.find((record) => record._id === id),
+      ),
+    ),
+  )
+
+  const available = availability.filter(Boolean).length
+
+  return {
+    projects: {
+      total: projects.total,
+      published: projects.published,
+      drafts: projects.drafts,
+    },
+    resumes: {
+      total: resumeIds.length,
+      available,
+      missing: resumeIds.length - available,
+    },
+  }
+}
+
+// Use one consistent timezone for daily message totals.
 const timeZone = 'America/New_York'
 const dayMilliseconds = 24 * 60 * 60 * 1000
 
@@ -20,7 +141,6 @@ function localDateKey(date) {
   return `${part('year')}-${part('month')}-${part('day')}`
 }
 
-// Generate consecutive calendar dates, including today.
 function buildDateKeys(now, days) {
   const today = new Date(
     `${localDateKey(now)}T00:00:00.000Z`,
@@ -36,7 +156,7 @@ function buildDateKeys(now, days) {
   })
 }
 
-// Mount AFTER the existing admin authentication guard.
+// Mount after the existing admin authentication guard.
 function createAdminDashboardRouter({ database }) {
   const router = express.Router()
   const messages = database.collection('contactMessages')
@@ -160,11 +280,13 @@ function createAdminDashboardRouter({ database }) {
         ]),
       )
 
-      // Include days with no messages.
+      // Include days without messages.
       const dailyMessages = dates.map((date) => ({
         date,
         count: history.get(date) || 0,
       }))
+
+      const content = await loadContentOverview(database)
 
       return res.json({
         periodDays,
@@ -179,12 +301,11 @@ function createAdminDashboardRouter({ database }) {
           0,
         ),
         dailyMessages,
+        content,
         generatedAt: now.toISOString(),
       })
     } catch {
-      console.error(
-        'Could not load dashboard message statistics.',
-      )
+      console.error('Could not load dashboard statistics.')
 
       return res.status(503).json({
         message:

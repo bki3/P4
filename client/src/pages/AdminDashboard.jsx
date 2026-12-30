@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import './AdminDashboard.css'
 
 const dayMilliseconds = 24 * 60 * 60 * 1000
+
 const numberFormat = new Intl.NumberFormat('en-US')
 
 const dateFormat = new Intl.DateTimeFormat('en-US', {
@@ -20,6 +22,22 @@ function validCount(value) {
   return Number.isSafeInteger(value) && value >= 0
 }
 
+function validContent(content) {
+  const projects = content?.projects
+  const resumes = content?.resumes
+
+  return (
+    validCount(projects?.total) &&
+    validCount(projects?.published) &&
+    validCount(projects?.drafts) &&
+    projects.published + projects.drafts <= projects.total &&
+    validCount(resumes?.total) &&
+    validCount(resumes?.available) &&
+    validCount(resumes?.missing) &&
+    resumes.available + resumes.missing === resumes.total
+  )
+}
+
 function validDashboard(data, days) {
   if (
     !data ||
@@ -29,6 +47,7 @@ function validDashboard(data, days) {
     !validCount(data.totals?.unread) ||
     !validCount(data.totals?.read) ||
     !validCount(data.periodTotal) ||
+    !validContent(data.content) ||
     !Array.isArray(data.dailyMessages) ||
     data.dailyMessages.length !== days
   ) {
@@ -48,10 +67,7 @@ function validDashboard(data, days) {
       return false
     }
 
-    const date = new Date(
-      `${day.date}T00:00:00.000Z`,
-    )
-
+    const date = new Date(`${day.date}T00:00:00.000Z`)
     const timestamp = date.getTime()
 
     if (
@@ -78,10 +94,13 @@ function validDashboard(data, days) {
   )
 }
 
+// ==================================================
+// 1. MESSAGE GRAPH
+// ==================================================
+
 function MessageChart({ days, total }) {
   const width = 760
   const height = 280
-
   const left = 48
   const right = 16
   const top = 20
@@ -97,14 +116,11 @@ function MessageChart({ days, total }) {
 
   const step = Math.max(1, Math.ceil(maximum / 4))
   const ceiling = step * 4
-
   const band = plotWidth / days.length
   const barWidth = Math.min(40, band * 0.64)
 
   const labelEvery =
-    days.length > 7
-      ? Math.ceil(days.length / 6)
-      : 1
+    days.length > 7 ? Math.ceil(days.length / 6) : 1
 
   return (
     <div className="dashboard-chart-scroll">
@@ -119,8 +135,8 @@ function MessageChart({ days, total }) {
         <title>Saved contact messages by day</title>
 
         <desc>
-          {total} messages in this period. Exact daily
-          counts are available in the table below.
+          {total} messages in this period. Exact daily counts
+          are available in the table below.
         </desc>
 
         {[0, 1, 2, 3, 4].map((index) => {
@@ -199,6 +215,106 @@ function MessageChart({ days, total }) {
   )
 }
 
+// ==================================================
+// 2. WEBSITE CONTENT COUNTS
+// ==================================================
+
+function ContentOverview({ content }) {
+  const cards = [
+    {
+      label: 'Published projects',
+      value: content.projects.published,
+      icon: 'bi-globe',
+    },
+    {
+      label: 'Draft projects',
+      value: content.projects.drafts,
+      icon: 'bi-file-earmark-text',
+    },
+    {
+      label: 'Available resumes',
+      value: content.resumes.available,
+      icon: 'bi-file-earmark-check',
+    },
+    {
+      label: 'Resumes missing a PDF',
+      value: content.resumes.missing,
+      icon: 'bi-file-earmark-excel',
+    },
+  ]
+
+  return (
+    <section
+      className="dashboard-content-overview"
+      aria-labelledby="dashboard-content-title"
+    >
+      <div className="dashboard-chart-heading">
+        <div>
+          <h3 id="dashboard-content-title">
+            Website content
+          </h3>
+
+          <p>
+            Current totals, independent of the graph period.
+          </p>
+        </div>
+
+        <span className="dashboard-chart-total">
+          {numberFormat.format(content.projects.total)} projects
+        </span>
+      </div>
+
+      <div className="dashboard-stat-grid">
+        {cards.map((card) => (
+          <article
+            className="dashboard-stat-card"
+            key={card.label}
+          >
+            <span className="dashboard-stat-icon">
+              <i
+                className={`bi ${card.icon}`}
+                aria-hidden="true"
+              ></i>
+            </span>
+
+            <p className="dashboard-stat-value">
+              {numberFormat.format(card.value)}
+            </p>
+
+            <h3>{card.label}</h3>
+          </article>
+        ))}
+      </div>
+
+      <div className="dashboard-content-actions">
+        <Link
+          className="dashboard-content-link"
+          to="/admin/projects"
+        >
+          Manage projects
+        </Link>
+
+        <Link
+          className="dashboard-content-link"
+          to="/admin/resumes"
+        >
+          Manage resumes
+        </Link>
+      </div>
+
+      <p className="dashboard-chart-note">
+        Available resumes have an uploaded PDF present on
+        the server. Draft projects remain private until
+        published.
+      </p>
+    </section>
+  )
+}
+
+// ==================================================
+// 3. DASHBOARD
+// ==================================================
+
 function AdminDashboard({ onSessionExpired }) {
   const [period, setPeriod] = useState(30)
   const [attempt, setAttempt] = useState(0)
@@ -224,9 +340,7 @@ function AdminDashboard({ onSessionExpired }) {
           },
         )
 
-        const result = await response
-          .json()
-          .catch(() => null)
+        const result = await response.json().catch(() => null)
 
         if (!active) return
 
@@ -354,8 +468,8 @@ function AdminDashboard({ onSessionExpired }) {
 
       {status === 'error' && (
         <p className="admin-error" role="alert">
-          Statistics could not be loaded.
-          Click Refresh to try again.
+          Statistics could not be loaded. Click Refresh
+          to try again.
         </p>
       )}
 
@@ -410,9 +524,7 @@ function AdminDashboard({ onSessionExpired }) {
                 <h3>Contact messages by day</h3>
 
                 <p>
-                  {displayDate(
-                    data.dailyMessages[0].date,
-                  )}
+                  {displayDate(data.dailyMessages[0].date)}
                   {' – '}
                   {displayDate(
                     data.dailyMessages[
@@ -423,8 +535,7 @@ function AdminDashboard({ onSessionExpired }) {
               </div>
 
               <span className="dashboard-chart-total">
-                {numberFormat.format(data.periodTotal)}
-                {' messages'}
+                {numberFormat.format(data.periodTotal)} messages
               </span>
             </figcaption>
 
@@ -453,8 +564,7 @@ function AdminDashboard({ onSessionExpired }) {
             <div className="dashboard-table-scroll">
               <table className="dashboard-daily-table">
                 <caption>
-                  Saved contact messages for the selected
-                  period
+                  Saved contact messages for the selected period
                 </caption>
 
                 <thead>
@@ -482,6 +592,8 @@ function AdminDashboard({ onSessionExpired }) {
               </table>
             </div>
           </details>
+
+          <ContentOverview content={data.content} />
         </>
       )}
     </section>
