@@ -1,19 +1,60 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Link,
+  NavLink,
   Navigate,
+  Outlet,
   Route,
   Routes,
   useLocation,
 } from 'react-router-dom'
 
+import AdminDashboard from './AdminDashboard.jsx'
 import AdminMessages from './AdminMessages.jsx'
-import AdminSummary from './AdminSummary.jsx'
 import AdminProjects from './AdminProjects.jsx'
 import AdminResumes from './AdminResumes.jsx'
 import AdminServices from './AdminServices.jsx'
 import AdminSkills from './AdminSkills.jsx'
 import './Admin.css'
+
+const adminPages = [
+  {
+    to: '/admin',
+    label: 'Dashboard',
+    icon: 'bi-grid',
+  },
+  {
+    to: '/admin/messages',
+    label: 'Messages',
+    icon: 'bi-envelope',
+  },
+  {
+    to: '/admin/projects',
+    label: 'Projects',
+    icon: 'bi-folder',
+  },
+  {
+    to: '/admin/resumes',
+    label: 'Resumes',
+    icon: 'bi-file-earmark-person',
+  },
+  {
+    to: '/admin/services',
+    label: 'Services',
+    icon: 'bi-briefcase',
+  },
+  {
+    to: '/admin/skills',
+    label: 'Skills',
+    icon: 'bi-code-slash',
+  },
+]
+
+function loginDestination(from) {
+  return adminPages.some((page) => page.to === from)
+    ? from
+    : '/admin'
+}
 
 // ==================================================
 // 1. LOGIN FORM
@@ -159,14 +200,27 @@ function LoginForm({ onLogin }) {
 }
 
 // ==================================================
-// 2. DASHBOARD AND SIDEBAR
+// 2. SHARED SIDEBAR AND PAGE LAYOUT
 // ==================================================
 
-function Dashboard({ admin, onLogout }) {
+function AdminWorkspace({ admin, onLogout }) {
+  const { pathname } = useLocation()
+
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   const submitting = useRef(false)
+  const heading = useRef(null)
+
+  const page =
+    adminPages.find(
+      (item) => item.to === pathname.replace(/\/+$/, ''),
+    ) || adminPages[0]
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    heading.current?.focus({ preventScroll: true })
+  }, [pathname])
 
   async function handleLogout() {
     if (submitting.current) return
@@ -219,78 +273,32 @@ function Dashboard({ admin, onLogout }) {
         </p>
 
         <nav aria-label="Admin navigation">
-          <Link
-            className="admin-nav-link is-active"
-            to="/admin"
-            aria-current="page"
-          >
-            <i
-              className="bi bi-grid"
-              aria-hidden="true"
-            ></i>
-            Dashboard
-          </Link>
+          {adminPages.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/admin'}
+              className={({ isActive }) =>
+                isActive
+                  ? 'admin-nav-link is-active'
+                  : 'admin-nav-link'
+              }
+            >
+              <i
+                className={`bi ${item.icon}`}
+                aria-hidden="true"
+              ></i>
 
-          <a
-            className="admin-nav-link"
-            href="#admin-messages"
-          >
-            <i
-              className="bi bi-envelope"
-              aria-hidden="true"
-            ></i>
-            Messages
-          </a>
-
-          <a
-            className="admin-nav-link"
-            href="#admin-projects"
-          >
-            <i
-              className="bi bi-folder"
-              aria-hidden="true"
-            ></i>
-            Projects
-          </a>
-
-          <a
-            className="admin-nav-link"
-            href="#admin-resumes"
-          >
-            <i
-              className="bi bi-file-earmark-person"
-              aria-hidden="true"
-            ></i>
-            Resumes
-          </a>
-
-          <a
-            className="admin-nav-link"
-            href="#admin-services"
-          >
-            <i
-              className="bi bi-briefcase"
-              aria-hidden="true"
-            ></i>
-            Services
-          </a>
-
-          <a
-            className="admin-nav-link"
-            href="#admin-skills"
-          >
-            <i
-              className="bi bi-code-slash"
-              aria-hidden="true"
-            ></i>
-            Skills
-          </a>
+              {item.label}
+            </NavLink>
+          ))}
 
           <Link className="admin-nav-link" to="/">
             <i
               className="bi bi-house"
               aria-hidden="true"
             ></i>
+
             View website
           </Link>
         </nav>
@@ -299,7 +307,7 @@ function Dashboard({ admin, onLogout }) {
       <div className="admin-main">
         <section
           className="admin-card"
-          aria-labelledby="admin-dashboard-title"
+          aria-labelledby="admin-page-title"
         >
           <div className="admin-dashboard-heading">
             <div>
@@ -307,8 +315,12 @@ function Dashboard({ admin, onLogout }) {
                 Private workspace
               </span>
 
-              <h1 id="admin-dashboard-title">
-                Dashboard
+              <h1
+                id="admin-page-title"
+                ref={heading}
+                tabIndex={-1}
+              >
+                {page.label}
               </h1>
 
               <p>
@@ -333,36 +345,8 @@ function Dashboard({ admin, onLogout }) {
             )}
           </div>
 
-          <AdminSummary onSessionExpired={onLogout} />
-
-          <div id="admin-messages">
-            <AdminMessages
-              onSessionExpired={onLogout}
-            />
-          </div>
-
-          <div id="admin-projects">
-            <AdminProjects
-              onSessionExpired={onLogout}
-            />
-          </div>
-
-          <div id="admin-resumes">
-            <AdminResumes
-              onSessionExpired={onLogout}
-            />
-          </div>
-
-          <div id="admin-services">
-            <AdminServices
-              onSessionExpired={onLogout}
-            />
-          </div>
-
-          <div id="admin-skills">
-            <AdminSkills
-              onSessionExpired={onLogout}
-            />
+          <div className="admin-page-content">
+            <Outlet />
           </div>
         </section>
       </div>
@@ -375,15 +359,28 @@ function Dashboard({ admin, onLogout }) {
 // ==================================================
 
 function Admin() {
-  const { pathname } = useLocation()
+  const location = useLocation()
 
   const [auth, setAuth] = useState({
     status: 'loading',
     admin: null,
-    path: '',
   })
 
   const [attempt, setAttempt] = useState(0)
+
+  const handleSessionExpired = useCallback(() => {
+    setAuth({
+      status: 'anonymous',
+      admin: null,
+    })
+  }, [])
+
+  const handleLogin = useCallback((admin) => {
+    setAuth({
+      status: 'authenticated',
+      admin,
+    })
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -405,15 +402,16 @@ function Admin() {
           setAuth({
             status: 'anonymous',
             admin: null,
-            path: pathname,
           })
+
           return
         }
 
         if (
           !response.ok ||
           result?.authenticated !== true ||
-          !result.admin?.username
+          typeof result.admin?.username !== 'string' ||
+          !result.admin.username
         ) {
           throw new Error('Session check failed.')
         }
@@ -421,14 +419,12 @@ function Admin() {
         setAuth({
           status: 'authenticated',
           admin: result.admin,
-          path: pathname,
         })
       } catch {
         if (active) {
           setAuth({
             status: 'error',
             admin: null,
-            path: pathname,
           })
         }
       }
@@ -440,21 +436,16 @@ function Admin() {
       active = false
       controller.abort()
     }
-  }, [pathname, attempt])
+  }, [attempt])
 
   function retry() {
     setAuth({
       status: 'loading',
       admin: null,
-      path: pathname,
     })
 
     setAttempt((value) => value + 1)
   }
-
-  const checking =
-    auth.status === 'loading' ||
-    auth.path !== pathname
 
   const authenticated =
     auth.status === 'authenticated'
@@ -471,7 +462,7 @@ function Admin() {
         </Link>
       </header>
 
-      {checking ? (
+      {auth.status === 'loading' ? (
         <p role="status">Checking your session…</p>
       ) : auth.status === 'error' ? (
         <section
@@ -501,17 +492,12 @@ function Admin() {
             path="/admin/login"
             element={
               authenticated ? (
-                <Navigate to="/admin" replace />
-              ) : (
-                <LoginForm
-                  onLogin={(admin) =>
-                    setAuth({
-                      status: 'authenticated',
-                      admin,
-                      path: pathname,
-                    })
-                  }
+                <Navigate
+                  to={loginDestination(location.state?.from)}
+                  replace
                 />
+              ) : (
+                <LoginForm onLogin={handleLogin} />
               )
             }
           />
@@ -520,34 +506,84 @@ function Admin() {
             path="/admin"
             element={
               authenticated ? (
-                <Dashboard
+                <AdminWorkspace
                   admin={auth.admin}
-                  onLogout={() =>
-                    setAuth({
-                      status: 'anonymous',
-                      admin: null,
-                      path: pathname,
-                    })
-                  }
+                  onLogout={handleSessionExpired}
                 />
               ) : (
                 <Navigate
                   to="/admin/login"
                   replace
+                  state={{ from: location.pathname }}
                 />
               )
             }
-          />
+          >
+            <Route
+              index
+              element={
+                <AdminDashboard
+                  onSessionExpired={handleSessionExpired}
+                />
+              }
+            />
+
+            <Route
+              path="messages"
+              element={
+                <AdminMessages
+                  onSessionExpired={handleSessionExpired}
+                />
+              }
+            />
+
+            <Route
+              path="projects"
+              element={
+                <AdminProjects
+                  onSessionExpired={handleSessionExpired}
+                />
+              }
+            />
+
+            <Route
+              path="resumes"
+              element={
+                <AdminResumes
+                  onSessionExpired={handleSessionExpired}
+                />
+              }
+            />
+
+            <Route
+              path="services"
+              element={
+                <AdminServices
+                  onSessionExpired={handleSessionExpired}
+                />
+              }
+            />
+
+            <Route
+              path="skills"
+              element={
+                <AdminSkills
+                  onSessionExpired={handleSessionExpired}
+                />
+              }
+            />
+
+            <Route
+              path="*"
+              element={<Navigate to="/admin" replace />}
+            />
+          </Route>
 
           <Route
             path="*"
             element={
               <Navigate
-                to={
-                  authenticated
-                    ? '/admin'
-                    : '/admin/login'
-                }
+                to={authenticated ? '/admin' : '/admin/login'}
                 replace
               />
             }

@@ -12,6 +12,7 @@ const { randomBytes } = require('node:crypto')
 const argon2 = require('argon2')
 
 const createProjectEditorRouter = require('./adminProjectEditor.js')
+const createAdminDashboardRouter = require('./adminDashboard.js')
 
 const {
   createProjectUploadsRouter,
@@ -600,7 +601,6 @@ async function createAdminRouter({ client, database, store }) {
 
   // ==============================================
   // 19. SKILLS MANAGEMENT
-  // Protected by the admin login guard above.
   // ==============================================
 
   router.use(
@@ -609,7 +609,17 @@ async function createAdminRouter({ client, database, store }) {
   )
 
   // ==============================================
-  // 20. UNKNOWN ADMIN ROUTES
+  // 20. DASHBOARD MESSAGE STATISTICS
+  // Protected by the admin login guard above.
+  // ==============================================
+
+  router.use(
+    '/dashboard',
+    createAdminDashboardRouter({ database }),
+  )
+
+  // ==============================================
+  // 21. UNKNOWN ADMIN ROUTES
   // ==============================================
 
   router.use((req, res) => {
@@ -619,7 +629,7 @@ async function createAdminRouter({ client, database, store }) {
   })
 
   // ==============================================
-  // 21. HANDLE ERRORS
+  // 22. HANDLE ERRORS
   // ==============================================
 
   router.use((error, req, res, next) => {
