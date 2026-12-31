@@ -1,8 +1,88 @@
+import { useEffect, useState } from 'react'
+
 import HomeContact from '../HomeContact.jsx'
 import aboutData from '../data/aboutData.js'
 
+function validStory(story) {
+  return Boolean(
+    story &&
+    typeof story.title === 'string' &&
+    story.title.trim().length > 0 &&
+    story.title.length <= 120 &&
+    Array.isArray(story.paragraphs) &&
+    story.paragraphs.length >= 1 &&
+    story.paragraphs.length <= 10 &&
+    story.paragraphs.every(
+      (paragraph) =>
+        typeof paragraph === 'string' &&
+        paragraph.trim().length > 0 &&
+        paragraph.length <= 2000,
+    ),
+  )
+}
+
 function About() {
-  const { story, professors, experiences } = aboutData
+  const { professors, experiences } = aboutData
+
+  const [state, setState] = useState({
+    status: 'loading',
+    story: null,
+  })
+
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    async function load() {
+      try {
+        const response = await fetch('/api/about', {
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+
+        const result = await response.json().catch(() => null)
+
+        if (!active) return
+
+        if (
+          !response.ok ||
+          !validStory(result?.story)
+        ) {
+          throw new Error('Unable to load About story.')
+        }
+
+        setState({
+          status: 'ready',
+          story: result.story,
+        })
+      } catch {
+        if (active) {
+          setState({
+            status: 'error',
+            story: null,
+          })
+        }
+      }
+    }
+
+    load()
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [attempt])
+
+  function retry() {
+    setState({
+      status: 'loading',
+      story: null,
+    })
+
+    setAttempt((value) => value + 1)
+  }
 
   return (
     <div className="about-page about-redesign">
@@ -16,13 +96,42 @@ function About() {
             My Story
           </span>
 
-          <h1 id="about-story-title">{story.title}</h1>
+          <h1 id="about-story-title">
+            {state.status === 'ready'
+              ? state.story.title
+              : 'My Story'}
+          </h1>
 
-          <div className="about-story-copy">
-            {story.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
+          {state.status === 'loading' && (
+            <p role="status">Loading my story…</p>
+          )}
+
+          {state.status === 'error' && (
+            <div role="alert">
+              <p>
+                My story could not be loaded.
+                Please try again.
+              </p>
+
+              <button
+                className="btn project-article-button"
+                type="button"
+                onClick={retry}
+              >
+                Try again
+              </button>
+            </div>
+          )}
+
+          {state.status === 'ready' && (
+            <div className="about-story-copy">
+              {state.story.paragraphs.map(
+                (paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ),
+              )}
+            </div>
+          )}
         </div>
       </section>
 
@@ -72,6 +181,7 @@ function About() {
                       rel="noopener noreferrer"
                     >
                       View Profile
+
                       <i
                         className="bi bi-arrow-up-right"
                         aria-hidden="true"
@@ -96,7 +206,9 @@ function About() {
             My Experience
           </span>
 
-          <h2 id="about-work-title">Where I’ve Worked</h2>
+          <h2 id="about-work-title">
+            Where I’ve Worked
+          </h2>
 
           <ul className="about-work-list">
             {experiences.map((experience) => (
