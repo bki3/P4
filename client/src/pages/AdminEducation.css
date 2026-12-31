@@ -1,0 +1,367 @@
+/* Education workspace */
+.admin-shell .admin-education {
+  --education-ink: #102d38;
+  --education-muted: #647782;
+  --education-line: #e4ebef;
+  box-sizing: border-box;
+  min-width: 0;
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--education-line);
+  border-radius: 20px;
+  background: #f6f8fb;
+}
+
+.admin-shell .admin-education *,
+.admin-shell .admin-education *::before,
+.admin-shell .admin-education *::after {
+  box-sizing: border-box;
+}
+
+.admin-shell .admin-education-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.admin-shell .admin-education-heading h2 {
+  margin: 0;
+  color: var(--education-ink);
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+}
+
+.admin-shell .admin-education-heading p {
+  max-width: 560px;
+  margin: 8px 0 0;
+  color: var(--education-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-education .admin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 17px;
+  border: 1px solid #102d38;
+  border-radius: 10px;
+  background: #102d38;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.admin-shell .admin-education .admin-button:hover:not(:disabled) {
+  background: #1d4352;
+}
+
+.admin-shell .admin-education button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-shell .admin-education button:focus-visible {
+  outline: 3px solid #65b9e8;
+  outline-offset: 3px;
+}
+
+/* School selector */
+.admin-shell .admin-education-school-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.admin-shell .admin-education-school {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 82px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--education-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--education-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.admin-shell .admin-education-school:hover:not(:disabled) {
+  border-color: #65b9e8;
+  background: #f0f8fd;
+}
+
+.admin-shell .admin-education-school.is-active {
+  border-color: #102d38;
+  background: #102d38;
+  color: #fff;
+  box-shadow: 0 3px 10px rgb(16 45 56 / 10%);
+}
+
+.admin-shell .admin-education-school.is-active:hover:not(:disabled) {
+  border-color: #1d4352;
+  background: #1d4352;
+}
+
+.admin-shell .admin-education-school-number {
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 9px;
+  background: #eaf5fd;
+  color: #247ba8;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-shell .admin-education-school.is-active .admin-education-school-number {
+  background: #284753;
+  color: #c5e7fa;
+}
+
+/* Selected school editor */
+.admin-shell .admin-education-editor {
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--education-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgb(16 45 56 / 3%);
+}
+
+.admin-shell .admin-education-editor-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--education-line);
+}
+
+.admin-shell .admin-education-icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #eaf5fd;
+  color: #247ba8;
+  font-size: 21px;
+}
+
+.admin-shell .admin-education-editor-heading h3 {
+  margin: 0;
+  color: var(--education-ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-education-editor-heading p {
+  margin: 5px 0 0;
+  color: var(--education-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-education-editor form {
+  margin: 0;
+}
+
+.admin-shell .admin-education-fields {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Keep the fieldset label available to screen readers */
+.admin-shell .admin-education-form-legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.admin-shell .admin-education-field {
+  min-width: 0;
+}
+
+.admin-shell .admin-education-field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.admin-shell .admin-education-field label {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--education-ink);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.admin-shell .admin-education-field input,
+.admin-shell .admin-education-field textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid #d7e1e7;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--education-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  box-shadow: none;
+}
+
+.admin-shell .admin-education-field input {
+  min-height: 46px;
+}
+
+.admin-shell .admin-education-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.admin-shell .admin-education-field input:focus,
+.admin-shell .admin-education-field textarea:focus {
+  outline: 2px solid #65b9e8;
+  outline-offset: 2px;
+  border-color: #65b9e8;
+}
+
+.admin-shell .admin-education-field input:disabled,
+.admin-shell .admin-education-field textarea:disabled {
+  background: #f6f8fb;
+  color: #647782;
+  cursor: not-allowed;
+}
+
+.admin-shell .admin-education-character-count {
+  display: block;
+  margin-top: 7px;
+  color: var(--education-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Save feedback and actions */
+.admin-shell .admin-education-feedback {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-education-feedback.is-error {
+  border-color: #f1d5d1;
+  background: #fff4f2;
+  color: #983f32;
+}
+
+.admin-shell .admin-education-feedback.is-success {
+  border-color: #cfe8d9;
+  background: #edf8f1;
+  color: #256244;
+}
+
+.admin-shell .admin-education-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--education-line);
+}
+
+.admin-shell .admin-education-save-row p {
+  margin: 0;
+  color: var(--education-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-education > p[role='status'],
+.admin-shell .admin-education > p[role='alert'] {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Tablets */
+@media (max-width: 900px) {
+  .admin-shell .admin-education-school-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .admin-shell .admin-education-school {
+    min-height: 64px;
+    padding: 12px 14px;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .admin-shell .admin-education {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .admin-shell .admin-education-editor {
+    padding: 18px;
+  }
+
+  .admin-shell .admin-education-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .admin-shell .admin-education-save-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

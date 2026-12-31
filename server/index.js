@@ -25,7 +25,10 @@ const {
   createPublicSkillsRouter,
 } = require('./skills.js')
 
-// Read private settings from server/.env.
+const {
+  createPublicEducationRouter,
+} = require('./education.js')
+
 require('dotenv').config({
   path: path.join(__dirname, '.env'),
 })
@@ -37,12 +40,10 @@ require('dotenv').config({
 const app = express()
 const port = Number(process.env.PORT || 5001)
 
-// Return this address only after saving a contact message.
 const contactReplyEmail =
   process.env.CONTACT_REPLY_EMAIL || 'bki@njit.edu'
 
-// Parse JSON requests.
-// Multipart file uploads are handled separately by Multer.
+// Multipart uploads are handled separately by Multer.
 app.use(express.json({ limit: '100kb' }))
 
 // ==================================================
@@ -91,8 +92,6 @@ async function startServer() {
 
     // ==============================================
     // 4. PRIVATE ADMIN ROUTES
-    // Login, messages, projects, uploads, resumes,
-    // services and skills.
     // ==============================================
 
     app.use(
@@ -136,7 +135,6 @@ async function startServer() {
 
       const submission = {}
 
-      // Validate and copy only the approved fields.
       for (const [field, maxLength] of Object.entries(limits)) {
         if (typeof body[field] !== 'string') {
           return res.status(400).json({
@@ -169,7 +167,6 @@ async function startServer() {
           createdAt: new Date(),
         })
 
-        // Reveal the email only after MongoDB saves the message.
         return res.status(201).json({
           accepted: true,
           contactEmail: contactReplyEmail,
@@ -210,7 +207,6 @@ async function startServer() {
 
     // ==============================================
     // 7. PUBLIC PROJECT ARTICLES
-    // Only published projects are returned.
     // ==============================================
 
     app.use(
@@ -229,7 +225,6 @@ async function startServer() {
 
     // ==============================================
     // 9. PUBLIC RESUMES
-    // Resume cards, PDF viewing and downloads.
     // ==============================================
 
     app.use(
@@ -239,7 +234,6 @@ async function startServer() {
 
     // ==============================================
     // 10. PUBLIC SERVICES
-    // Content for the How I Can Help cards.
     // ==============================================
 
     app.use(
@@ -249,7 +243,6 @@ async function startServer() {
 
     // ==============================================
     // 11. PUBLIC TECHNICAL SKILLS
-    // Content for the Technical Skills categories.
     // ==============================================
 
     app.use(
@@ -258,7 +251,16 @@ async function startServer() {
     )
 
     // ==============================================
-    // 12. UNKNOWN ROUTES
+    // 12. PUBLIC EDUCATION
+    // ==============================================
+
+    app.use(
+      '/api/education',
+      createPublicEducationRouter({ database }),
+    )
+
+    // ==============================================
+    // 13. UNKNOWN ROUTES
     // Keep this after all registered API routes.
     // ==============================================
 
@@ -269,7 +271,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 13. HANDLE REQUEST ERRORS
+    // 14. HANDLE REQUEST ERRORS
     // ==============================================
 
     app.use((error, req, res, next) => {
@@ -297,7 +299,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 14. START THE LOCAL DEVELOPMENT SERVER
+    // 15. START THE LOCAL DEVELOPMENT SERVER
     // ==============================================
 
     const server = app.listen(port, '127.0.0.1', () => {
@@ -317,7 +319,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 15. CLOSE CONNECTIONS WHEN STOPPING
+    // 16. CLOSE CONNECTIONS WHEN STOPPING
     // ==============================================
 
     let isShuttingDown = false
@@ -344,7 +346,6 @@ async function startServer() {
     process.once('SIGINT', shutdown)
     process.once('SIGTERM', shutdown)
   } catch (error) {
-    // Never print credentials or private connection settings.
     console.error(
       'Backend startup failed:',
       error.name,

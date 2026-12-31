@@ -15,6 +15,7 @@ import AdminProjects from './AdminProjects.jsx'
 import AdminResumes from './AdminResumes.jsx'
 import AdminServices from './AdminServices.jsx'
 import AdminSkills from './AdminSkills.jsx'
+import AdminEducation from './AdminEducation.jsx'
 import './Admin.css'
 
 const adminPages = [
@@ -47,6 +48,11 @@ const adminPages = [
     to: '/admin/skills',
     label: 'Skills',
     icon: 'bi-code-slash',
+  },
+  {
+    to: '/admin/education',
+    label: 'Education',
+    icon: 'bi-mortarboard',
   },
 ]
 
@@ -568,6 +574,15 @@ function Admin() {
               path="skills"
               element={
                 <AdminSkills
+                  onSessionExpired={handleSessionExpired}
+                />
+              }
+            />
+
+            <Route
+              path="education"
+              element={
+                <AdminEducation
                   onSessionExpired={handleSessionExpired}
                 />
               }

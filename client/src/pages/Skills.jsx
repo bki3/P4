@@ -4,38 +4,37 @@ import PageBanner from '../PageBanner.jsx'
 import HomeContact from '../HomeContact.jsx'
 
 // ==================================================
-// 1. EDUCATION
+// 1. EDUCATION VALIDATION
 // ==================================================
 
-const education = [
-  {
-    school: 'New Jersey Institute of Technology',
-    major: 'Information Systems',
-    minor: 'Information Technology',
-    dateLabel: 'Exp. graduation',
-    date: 'April 2027',
-    description:
-      'Studying Information Systems with an IT minor.',
-  },
-  {
-    school: 'Essex County College',
-    major: 'Information Systems',
-    qualification: 'Associate of Science',
-    dateLabel: 'Graduated',
-    date: 'May 2023',
-    description:
-      'Built a foundation in computing and information systems.',
-  },
-  {
-    school: 'Université Félix Houphouët-Boigny',
-    major: 'Bioanthropology',
-    qualification: 'Bachelor’s degree',
-    dateLabel: 'Graduated',
-    date: 'Dec 2014',
-    description:
-      'Studied human behavior and the environment.',
-  },
+const educationIds = [
+  'njit',
+  'essex-county-college',
+  'felix-houphouet-boigny',
 ]
+
+const educationFields = [
+  ['school', 150, true],
+  ['major', 120, true],
+  ['minor', 120, false],
+  ['qualification', 120, false],
+  ['dateLabel', 40, true],
+  ['date', 80, true],
+  ['description', 500, true],
+]
+
+function validEducation(entry) {
+  return Boolean(
+    entry &&
+    educationIds.includes(entry.id) &&
+    educationFields.every(
+      ([name, maximum, required]) =>
+        typeof entry[name] === 'string' &&
+        entry[name].length <= maximum &&
+        (!required || entry[name].trim().length > 0),
+    ),
+  )
+}
 
 // ==================================================
 // 2. TECHNICAL SKILL VALIDATION
@@ -81,6 +80,7 @@ function validSkillGroup(group) {
     const name = item.name.trim().toLowerCase()
 
     if (names.has(name)) return false
+
     names.add(name)
   }
 
@@ -88,13 +88,13 @@ function validSkillGroup(group) {
 }
 
 // ==================================================
-// 3. SKILLS PAGE
+// 3. LOAD EACH COLLECTION INDEPENDENTLY
 // ==================================================
 
-function Skills() {
+function usePublicCollection(url, field, ids, validate) {
   const [state, setState] = useState({
     status: 'loading',
-    groups: [],
+    items: [],
   })
 
   const [attempt, setAttempt] = useState(0)
@@ -105,7 +105,7 @@ function Skills() {
 
     async function load() {
       try {
-        const response = await fetch('/api/skills', {
+        const response = await fetch(url, {
           cache: 'no-store',
           signal: controller.signal,
         })
@@ -114,31 +114,31 @@ function Skills() {
 
         if (!active) return
 
+        const items = result?.[field]
+
         if (
           !response.ok ||
-          !Array.isArray(result?.skillGroups) ||
-          result.skillGroups.length !== groupIds.length ||
-          !result.skillGroups.every(validSkillGroup) ||
+          !Array.isArray(items) ||
+          items.length !== ids.length ||
+          !items.every(validate) ||
           new Set(
-            result.skillGroups.map((group) => group.id),
-          ).size !== groupIds.length
+            items.map((item) => item.id),
+          ).size !== ids.length
         ) {
-          throw new Error('Unable to load skills.')
+          throw new Error('Unable to load page content.')
         }
 
         setState({
           status: 'ready',
-          groups: groupIds.map((id) =>
-            result.skillGroups.find(
-              (group) => group.id === id,
-            ),
+          items: ids.map((id) =>
+            items.find((item) => item.id === id),
           ),
         })
       } catch {
         if (active) {
           setState({
             status: 'error',
-            groups: [],
+            items: [],
           })
         }
       }
@@ -150,16 +150,38 @@ function Skills() {
       active = false
       controller.abort()
     }
-  }, [attempt])
+  }, [url, field, ids, validate, attempt])
 
   function retry() {
     setState({
       status: 'loading',
-      groups: [],
+      items: [],
     })
 
     setAttempt((value) => value + 1)
   }
+
+  return { ...state, retry }
+}
+
+// ==================================================
+// 4. PUBLIC SKILLS PAGE
+// ==================================================
+
+function Skills() {
+  const education = usePublicCollection(
+    '/api/education',
+    'education',
+    educationIds,
+    validEducation,
+  )
+
+  const skills = usePublicCollection(
+    '/api/skills',
+    'skillGroups',
+    groupIds,
+    validSkillGroup,
+  )
 
   return (
     <div className="skills-page">
@@ -177,70 +199,93 @@ function Skills() {
         <div className="container">
           <h2 id="education-title">Education</h2>
 
-          <div className="education-feature-list">
-            {education.map((school, index) => (
-              <article
-                className="education-feature-card"
-                key={school.school}
-                aria-labelledby={`education-school-${index}`}
+          {education.status === 'loading' && (
+            <p role="status">Loading education…</p>
+          )}
+
+          {education.status === 'error' && (
+            <div role="alert">
+              <p>
+                Education could not be loaded.
+                Please try again.
+              </p>
+
+              <button
+                className="btn project-article-button"
+                type="button"
+                onClick={education.retry}
               >
-                <header className="education-feature-header">
-                  <span className="education-feature-eyebrow">
-                    School
-                  </span>
+                Try again
+              </button>
+            </div>
+          )}
 
-                  <h3 id={`education-school-${index}`}>
-                    {school.school}
-                  </h3>
-                </header>
+          {education.status === 'ready' && (
+            <div className="education-feature-list">
+              {education.items.map((school) => (
+                <article
+                  className="education-feature-card"
+                  key={school.id}
+                  aria-labelledby={`education-school-${school.id}`}
+                >
+                  <header className="education-feature-header">
+                    <span className="education-feature-eyebrow">
+                      School
+                    </span>
 
-                <div className="education-feature-body">
-                  <div className="education-feature-details">
-                    <div>
-                      <p className="education-feature-label">
-                        Field of study
-                      </p>
+                    <h3 id={`education-school-${school.id}`}>
+                      {school.school}
+                    </h3>
+                  </header>
 
-                      <dl className="education-feature-fields">
-                        <div>
-                          <dt>Major</dt>
-                          <dd>{school.major}</dd>
-                        </div>
+                  <div className="education-feature-body">
+                    <div className="education-feature-details">
+                      <div>
+                        <p className="education-feature-label">
+                          Field of study
+                        </p>
 
-                        {school.minor && (
+                        <dl className="education-feature-fields">
                           <div>
-                            <dt>Minor</dt>
-                            <dd>{school.minor}</dd>
+                            <dt>Major</dt>
+                            <dd>{school.major}</dd>
                           </div>
-                        )}
 
-                        {school.qualification && (
-                          <div>
-                            <dt>Degree</dt>
-                            <dd>{school.qualification}</dd>
-                          </div>
-                        )}
-                      </dl>
+                          {school.minor && (
+                            <div>
+                              <dt>Minor</dt>
+                              <dd>{school.minor}</dd>
+                            </div>
+                          )}
+
+                          {school.qualification && (
+                            <div>
+                              <dt>Degree</dt>
+                              <dd>{school.qualification}</dd>
+                            </div>
+                          )}
+                        </dl>
+                      </div>
+
+                      <div className="education-feature-graduation">
+                        <p className="education-feature-label">
+                          {school.dateLabel}
+                        </p>
+
+                        <p className="education-feature-date">
+                          {school.date}
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="education-feature-graduation">
-                      <p className="education-feature-label">
-                        {school.dateLabel}
-                      </p>
-
-                      <p className="education-feature-date">
-                        {school.date}
-                      </p>
-                    </div>
+                    <p className="education-feature-description">
+                      {school.description}
+                    </p>
                   </div>
-
-                  <p className="education-feature-description">
-                    {school.description}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -270,11 +315,11 @@ function Skills() {
             </p>
           </div>
 
-          {state.status === 'loading' && (
+          {skills.status === 'loading' && (
             <p role="status">Loading skills…</p>
           )}
 
-          {state.status === 'error' && (
+          {skills.status === 'error' && (
             <div role="alert">
               <p>
                 Skills could not be loaded.
@@ -284,16 +329,16 @@ function Skills() {
               <button
                 className="btn project-article-button"
                 type="button"
-                onClick={retry}
+                onClick={skills.retry}
               >
                 Try again
               </button>
             </div>
           )}
 
-          {state.status === 'ready' && (
+          {skills.status === 'ready' && (
             <div className="toolkit-grid">
-              {state.groups.map((group, index) => (
+              {skills.items.map((group, index) => (
                 <article
                   className="toolkit-card"
                   key={group.id}
