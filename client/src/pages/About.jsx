@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import HomeContact from '../HomeContact.jsx'
 import aboutData from '../data/aboutData.js'
+import './About.css'
 
 function validStory(story) {
   return Boolean(
@@ -86,7 +87,6 @@ function About() {
 
   return (
     <div className="about-page about-redesign">
-      {/* Personal introduction */}
       <section
         className="about-story-banner"
         aria-labelledby="about-story-title"
@@ -135,7 +135,6 @@ function About() {
         </div>
       </section>
 
-      {/* Mentors and experience */}
       <div className="container about-overview-grid">
         <section
           className="about-mentors"
@@ -172,7 +171,10 @@ function About() {
 
                 <div>
                   <h3>{professor.name}</h3>
-                  <p>Instructor, {professor.school}</p>
+
+                  <p>
+                    Instructor, {professor.school}
+                  </p>
 
                   {professor.profileUrl && (
                     <a
