@@ -4,6 +4,10 @@ import HomeContact from '../HomeContact.jsx'
 import aboutData from '../data/aboutData.js'
 import './About.css'
 
+// ==================================================
+// 1. VALIDATE PUBLIC CONTENT
+// ==================================================
+
 function validStory(story) {
   return Boolean(
     story &&
@@ -22,12 +26,110 @@ function validStory(story) {
   )
 }
 
-function About() {
-  const { professors, experiences } = aboutData
+function hasControlCharacters(value) {
+  return Array.from(value).some((character) => {
+    const code = character.charCodeAt(0)
 
+    return code <= 31 || code === 127
+  })
+}
+
+function validImage(image) {
+  if (
+    typeof image !== 'string' ||
+    image.length > 500 ||
+    hasControlCharacters(image)
+  ) {
+    return false
+  }
+
+  return (
+    image === '' ||
+    /^\/api\/media\/[a-f0-9]{64}\.webp$/.test(image) ||
+    /^\/image\/[^/\\?#%]+\.(?:png|jpe?g|webp|gif|avif)$/i.test(
+      image,
+    )
+  )
+}
+
+function validProfile(link) {
+  if (
+    typeof link !== 'string' ||
+    link.length > 1000 ||
+    hasControlCharacters(link)
+  ) {
+    return false
+  }
+
+  if (link === '') return true
+
+  if (
+    !/^https:\/\//i.test(link) ||
+    /[\s\\]/.test(link)
+  ) {
+    return false
+  }
+
+  try {
+    const url = new URL(link)
+
+    return (
+      url.protocol === 'https:' &&
+      Boolean(url.hostname) &&
+      !url.username &&
+      !url.password
+    )
+  } catch {
+    return false
+  }
+}
+
+function validMentors(mentors) {
+  if (!Array.isArray(mentors) || mentors.length > 30) {
+    return false
+  }
+
+  const ids = new Set()
+
+  return mentors.every((mentor) => {
+    if (
+      !mentor ||
+      typeof mentor.id !== 'string' ||
+      !/^[a-z0-9][a-z0-9-]{0,63}$/.test(mentor.id) ||
+      ids.has(mentor.id)
+    ) {
+      return false
+    }
+
+    ids.add(mentor.id)
+
+    const requiredFields = [
+      ['name', 100],
+      ['role', 80],
+      ['school', 120],
+    ]
+
+    return (
+      requiredFields.every(
+        ([field, limit]) =>
+          typeof mentor[field] === 'string' &&
+          mentor[field].trim().length > 0 &&
+          mentor[field].length <= limit,
+      ) &&
+      validImage(mentor.image) &&
+      validProfile(mentor.profileUrl)
+    )
+  })
+}
+
+// ==================================================
+// 2. LOAD EACH SECTION INDEPENDENTLY
+// ==================================================
+
+function usePublicContent(endpoint, field, validate) {
   const [state, setState] = useState({
     status: 'loading',
-    story: null,
+    data: null,
   })
 
   const [attempt, setAttempt] = useState(0)
@@ -38,7 +140,7 @@ function About() {
 
     async function load() {
       try {
-        const response = await fetch('/api/about', {
+        const response = await fetch(endpoint, {
           cache: 'no-store',
           signal: controller.signal,
         })
@@ -47,22 +149,19 @@ function About() {
 
         if (!active) return
 
-        if (
-          !response.ok ||
-          !validStory(result?.story)
-        ) {
-          throw new Error('Unable to load About story.')
+        if (!response.ok || !validate(result?.[field])) {
+          throw new Error('Unable to load public content.')
         }
 
         setState({
           status: 'ready',
-          story: result.story,
+          data: result[field],
         })
       } catch {
         if (active) {
           setState({
             status: 'error',
-            story: null,
+            data: null,
           })
         }
       }
@@ -74,16 +173,97 @@ function About() {
       active = false
       controller.abort()
     }
-  }, [attempt])
+  }, [endpoint, field, validate, attempt])
 
   function retry() {
     setState({
       status: 'loading',
-      story: null,
+      data: null,
     })
 
     setAttempt((value) => value + 1)
   }
+
+  return { ...state, retry }
+}
+
+// ==================================================
+// 3. MENTOR CARD
+// ==================================================
+
+function MentorCard({ mentor }) {
+  const [failedImage, setFailedImage] = useState(null)
+
+  const showImage =
+    mentor.image && failedImage !== mentor.image
+
+  return (
+    <article className="about-mentor-card">
+      {showImage ? (
+        <img
+          src={mentor.image}
+          alt={mentor.name}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailedImage(mentor.image)}
+        />
+      ) : (
+        <span
+          className="about-mentor-placeholder"
+          aria-hidden="true"
+        >
+          <i className="bi bi-person"></i>
+        </span>
+      )}
+
+      <div>
+        <h3>{mentor.name}</h3>
+
+        <p>
+          {mentor.role}, {mentor.school}
+        </p>
+
+        {mentor.profileUrl && (
+          <a
+            href={mentor.profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Profile{' '}
+
+            <i
+              className="bi bi-arrow-up-right"
+              aria-hidden="true"
+            ></i>
+
+            <span className="visually-hidden">
+              {' '}(opens in a new tab)
+            </span>
+          </a>
+        )}
+      </div>
+    </article>
+  )
+}
+
+// ==================================================
+// 4. PUBLIC ABOUT PAGE
+// ==================================================
+
+function About() {
+  const { experiences } = aboutData
+
+  const story = usePublicContent(
+    '/api/about',
+    'story',
+    validStory,
+  )
+
+  const mentors = usePublicContent(
+    '/api/mentors',
+    'mentors',
+    validMentors,
+  )
 
   return (
     <div className="about-page about-redesign">
@@ -97,16 +277,16 @@ function About() {
           </span>
 
           <h1 id="about-story-title">
-            {state.status === 'ready'
-              ? state.story.title
+            {story.status === 'ready'
+              ? story.data.title
               : 'My Story'}
           </h1>
 
-          {state.status === 'loading' && (
+          {story.status === 'loading' && (
             <p role="status">Loading my story…</p>
           )}
 
-          {state.status === 'error' && (
+          {story.status === 'error' && (
             <div role="alert">
               <p>
                 My story could not be loaded.
@@ -116,16 +296,16 @@ function About() {
               <button
                 className="btn project-article-button"
                 type="button"
-                onClick={retry}
+                onClick={story.retry}
               >
                 Try again
               </button>
             </div>
           )}
 
-          {state.status === 'ready' && (
+          {story.status === 'ready' && (
             <div className="about-story-copy">
-              {state.story.paragraphs.map(
+              {story.data.paragraphs.map(
                 (paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ),
@@ -148,56 +328,41 @@ function About() {
             Mentors Who Shaped My Skills
           </h2>
 
-          <div className="about-mentor-list">
-            {professors.map((professor) => (
-              <article
-                className="about-mentor-card"
-                key={professor.id}
+          {mentors.status === 'loading' && (
+            <p role="status">Loading mentors…</p>
+          )}
+
+          {mentors.status === 'error' && (
+            <div role="alert">
+              <p>
+                The mentor list could not be loaded.
+                Please try again.
+              </p>
+
+              <button
+                className="btn project-article-button"
+                type="button"
+                onClick={mentors.retry}
               >
-                {professor.image ? (
-                  <img
-                    src={professor.image}
-                    alt={professor.name}
-                    loading="lazy"
+                Try again
+              </button>
+            </div>
+          )}
+
+          {mentors.status === 'ready' && (
+            mentors.data.length > 0 ? (
+              <div className="about-mentor-list">
+                {mentors.data.map((mentor) => (
+                  <MentorCard
+                    key={mentor.id}
+                    mentor={mentor}
                   />
-                ) : (
-                  <span
-                    className="about-mentor-placeholder"
-                    aria-hidden="true"
-                  >
-                    <i className="bi bi-person"></i>
-                  </span>
-                )}
-
-                <div>
-                  <h3>{professor.name}</h3>
-
-                  <p>
-                    Instructor, {professor.school}
-                  </p>
-
-                  {professor.profileUrl && (
-                    <a
-                      href={professor.profileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      View Profile
-
-                      <i
-                        className="bi bi-arrow-up-right"
-                        aria-hidden="true"
-                      ></i>
-
-                      <span className="visually-hidden">
-                        {' '}(opens in a new tab)
-                      </span>
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
+                ))}
+              </div>
+            ) : (
+              <p>Mentor information will be added soon.</p>
+            )
+          )}
         </section>
 
         <section

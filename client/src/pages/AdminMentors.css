@@ -1,0 +1,575 @@
+/* Mentor management */
+.admin-shell .admin-mentors {
+  min-width: 0;
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid #e4ebef;
+  border-radius: 20px;
+  background: #f6f8fb;
+  color: #102d38;
+}
+
+.admin-shell .admin-mentors,
+.admin-shell .admin-mentors * {
+  box-sizing: border-box;
+}
+
+.admin-shell .admin-mentors-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-shell .admin-mentors-heading > div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.admin-shell .admin-mentors-heading h2 {
+  margin: 0 0 8px;
+  color: #102d38;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.admin-shell .admin-mentors-heading p {
+  max-width: 620px;
+  margin: 0;
+  color: #647782;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Buttons */
+.admin-shell .admin-mentors .admin-button,
+.admin-shell .admin-mentors-secondary,
+.admin-shell .admin-mentors-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-shell .admin-mentors .admin-button {
+  min-height: 44px;
+  border-color: #102d38;
+  background: #102d38;
+  color: #fff;
+}
+
+.admin-shell .admin-mentors-secondary {
+  border-color: #d6e2e8;
+  background: #fff;
+  color: #102d38;
+}
+
+.admin-shell .admin-mentors-remove {
+  border-color: #f0cdd0;
+  background: #fff5f5;
+  color: #a42e39;
+}
+
+.admin-shell .admin-mentors .admin-button:hover:not(:disabled) {
+  background: #1c4352;
+}
+
+.admin-shell .admin-mentors-secondary:hover:not(:disabled) {
+  border-color: #65b9e8;
+  background: #eef8fd;
+}
+
+.admin-shell .admin-mentors-remove:hover:not(:disabled) {
+  background: #ffe9eb;
+}
+
+.admin-shell .admin-mentors button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Mentor selector and editor */
+.admin-shell .admin-mentors-form {
+  min-width: 0;
+  margin: 0;
+}
+
+.admin-shell .admin-mentors-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.admin-shell .admin-mentors-list-panel {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e0e8ed;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-shell .admin-mentors-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.admin-shell .admin-mentors-list-heading h3 {
+  margin: 0;
+  color: #102d38;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.admin-shell .admin-mentors-list-heading > span {
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #eef5f8;
+  color: #526b77;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-shell .admin-mentors-choices {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.admin-shell .admin-mentor-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #e0e8ed;
+  border-radius: 10px;
+  background: #fff;
+  color: #102d38;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-shell .admin-mentor-choice > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-mentor-choice-number {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 7px;
+  background: #eef5f8;
+  color: #526b77;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.admin-shell .admin-mentor-choice.is-active {
+  border-color: #102d38;
+  background: #102d38;
+  color: #fff;
+}
+
+.admin-shell .admin-mentor-choice.is-active
+  .admin-mentor-choice-number {
+  background: #294b59;
+  color: #fff;
+}
+
+.admin-shell .admin-mentors-list-panel
+  > .admin-mentors-secondary {
+  width: 100%;
+}
+
+/* Editor heading */
+.admin-shell .admin-mentor-editor {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e0e8ed;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-shell .admin-mentor-editor-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.admin-shell .admin-mentor-editor-heading h3 {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+  color: #102d38;
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-mentor-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-shell .admin-mentor-order-actions button {
+  min-height: 36px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+/* Editable details */
+.admin-shell .admin-mentor-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-shell .admin-mentors-form-legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.admin-shell .admin-mentor-field {
+  min-width: 0;
+}
+
+.admin-shell .admin-mentor-field label,
+.admin-shell .admin-mentor-photo-controls > label,
+.admin-shell .admin-mentor-photo-path > label {
+  display: block;
+  margin: 0 0 8px;
+  color: #102d38;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.admin-shell .admin-mentor-field input,
+.admin-shell .admin-mentor-photo-path > input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid #d6e2e8;
+  border-radius: 9px;
+  background: #fff;
+  color: #102d38;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.admin-shell .admin-mentor-field input:disabled,
+.admin-shell .admin-mentor-photo-path > input:disabled {
+  background: #f4f7f9;
+  color: #647782;
+}
+
+/* Photo preview: show the entire portrait */
+.admin-shell .admin-mentor-photo {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid #e0e8ed;
+  border-radius: 12px;
+  background: #f6fafc;
+}
+
+.admin-shell .admin-mentor-photo-preview {
+  display: grid;
+  flex: 0 0 80px;
+  width: 80px;
+  height: 96px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #e0e8ed;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-shell .admin-mentor-photo-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.admin-shell .admin-mentor-photo-preview > i {
+  color: #6c8794;
+  font-size: 32px;
+}
+
+.admin-shell .admin-mentor-photo-controls {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-shell .admin-mentor-photo-controls input[type='file'] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: #526b77;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-shell
+  .admin-mentor-photo-controls
+  input[type='file']::file-selector-button {
+  margin-right: 10px;
+  padding: 8px 10px;
+  border: 1px solid #d6e2e8;
+  border-radius: 7px;
+  background: #fff;
+  color: #102d38;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.admin-shell .admin-mentor-photo-controls p {
+  margin: 8px 0;
+  color: #647782;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-mentor-photo-controls
+  > .admin-mentors-secondary {
+  min-height: 34px;
+  margin-top: 4px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+/* Optional existing image path */
+.admin-shell .admin-mentor-photo-path {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid #e0e8ed;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-shell .admin-mentor-photo-path summary {
+  color: #526b77;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.admin-shell .admin-mentor-photo-path[open] summary {
+  margin-bottom: 16px;
+}
+
+.admin-shell .admin-mentor-photo-path > p {
+  margin: 8px 0 0;
+  color: #647782;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Empty state and feedback */
+.admin-shell .admin-mentors-empty {
+  display: grid;
+  align-content: center;
+  min-height: 220px;
+  padding: 24px;
+  border: 1px dashed #cfdee6;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.admin-shell .admin-mentors-empty h3 {
+  margin: 0 0 8px;
+  color: #102d38;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.admin-shell .admin-mentors-empty p {
+  margin: 0;
+  color: #647782;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-mentors-feedback {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-mentors-feedback.is-error {
+  border-color: #f0cdd0;
+  background: #fff5f5;
+  color: #a42e39;
+}
+
+.admin-shell .admin-mentors-feedback.is-success {
+  border-color: #cce8db;
+  background: #f0faf5;
+  color: #246748;
+}
+
+.admin-shell .admin-mentors-success {
+  color: #246748;
+}
+
+.admin-shell .admin-mentors .admin-error {
+  color: #a42e39;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-mentor-photo-controls
+  .admin-mentors-success {
+  color: #246748;
+}
+
+.admin-shell .admin-mentor-photo-controls .admin-error {
+  color: #a42e39;
+}
+
+/* Save controls */
+.admin-shell .admin-mentors-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e0e8ed;
+}
+
+.admin-shell .admin-mentors-save-row p {
+  flex: 1 1 280px;
+  max-width: 580px;
+  margin: 0;
+  color: #647782;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-mentors button:focus-visible,
+.admin-shell .admin-mentors input:focus-visible,
+.admin-shell .admin-mentors summary:focus-visible {
+  outline: 3px solid #65b9e8;
+  outline-offset: 3px;
+}
+
+/* Smaller screens */
+@media (max-width: 1050px) {
+  .admin-shell .admin-mentors-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-shell .admin-mentors-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-shell .admin-mentors-list-panel
+    > .admin-mentors-secondary {
+    width: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-shell .admin-mentors {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .admin-shell .admin-mentors-heading h2 {
+    font-size: 20px;
+  }
+
+  .admin-shell .admin-mentors-heading > .admin-button {
+    width: 100%;
+  }
+
+  .admin-shell .admin-mentors-choices,
+  .admin-shell .admin-mentor-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-shell .admin-mentor-editor {
+    padding: 16px;
+  }
+
+  .admin-shell .admin-mentor-photo {
+    flex-direction: column;
+    padding: 14px;
+  }
+
+  .admin-shell .admin-mentor-photo-controls {
+    width: 100%;
+  }
+
+  .admin-shell .admin-mentors-save-row > .admin-button {
+    width: 100%;
+  }
+}
