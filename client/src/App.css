@@ -4881,3 +4881,32 @@ section.home-contact.home-contact-banner {
     text-decoration: none;
   }
 }
+/* Remove decorative arrows from buttons and links. */
+:is(button, a) :is(
+  .bi-arrow-up-right,
+  .bi-arrow-right,
+  .bi-arrow-left
+) {
+  display: none !important;
+}
+
+/* White interaction color for the two sky-blue actions. */
+body :is(
+  .hero-section .hero-actions .btn.btn-primary,
+  .home-contact .home-contact-button
+) {
+  --button-interaction-background: var(--color-white);
+  --button-interaction-text: var(--color-navy);
+}
+
+/* Hover, keyboard focus, and pressing. */
+body :is(
+  .hero-section .hero-actions .btn.btn-primary,
+  .home-contact .home-contact-button
+):not(:disabled):not(.disabled):not(
+  [aria-disabled="true"]
+):is(:hover, :focus-visible, :active) {
+  background: var(--color-white) !important;
+  border-color: var(--color-white) !important;
+  color: var(--color-navy) !important;
+}
