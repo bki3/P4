@@ -4776,3 +4776,108 @@ section.home-contact.home-contact-banner {
 .about-page.about-redesign .about-work-card p + p {
   margin-top: 5px;
 }
+/* Compact mobile navigation */
+@media (max-width: 991.98px) {
+  nav.navbar[aria-label="Main navigation"] {
+    min-height: 64px;
+    padding: 10px 0;
+  }
+
+  nav.navbar[aria-label="Main navigation"] > .container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  nav.navbar[aria-label="Main navigation"] .navbar-brand {
+    margin: 0;
+    padding: 4px 0;
+    font-size: 22px;
+    line-height: 1.4;
+  }
+
+  nav.navbar[aria-label="Main navigation"] .navbar-toggler {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 8px;
+    border-radius: 9px;
+  }
+
+  nav.navbar[aria-label="Main navigation"]
+    .navbar-toggler-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* React controls visibility through the show class. */
+  nav.navbar #mainNavbar:not(.show) {
+    display: none !important;
+  }
+
+  nav.navbar #mainNavbar.show {
+    display: block !important;
+  }
+
+  nav.navbar #mainNavbar {
+    flex: 0 0 100%;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: calc(100svh - 100px);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+  }
+
+  nav.navbar #mainNavbar .navbar-nav {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 10px 0 0 !important;
+    padding: 10px 0 0 !important;
+    border-top: 1px solid #dce6eb;
+    list-style: none;
+  }
+
+  nav.navbar #mainNavbar .nav-item {
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  nav.navbar #mainNavbar .nav-link {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin: 0 !important;
+    padding: 11px 12px !important;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+    letter-spacing: 0.02em;
+    text-align: left;
+  }
+
+  nav.navbar #mainNavbar
+    .nav-link:is(.active, [aria-current="page"]) {
+    background: #dff1fb;
+    text-decoration: none;
+  }
+}

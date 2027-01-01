@@ -5,6 +5,7 @@
 const path = require('node:path')
 const express = require('express')
 const { MongoClient } = require('mongodb')
+const { rateLimit } = require('express-rate-limit')
 
 const createAdminRouter = require('./adminAuth.js')
 const createPublicProjectsRouter = require('./publicProjects.js')
@@ -55,11 +56,54 @@ const port = Number(process.env.PORT || 5001)
 const contactReplyEmail =
   process.env.CONTACT_REPLY_EMAIL || 'bki@njit.edu'
 
+// ==================================================
+// 3. PROTECT CONTACT SUBMISSIONS
+// Apply the limiter before parsing request bodies.
+// ==================================================
+
+const contactLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    accepted: false,
+    message:
+      'Too many contact attempts. Please wait 15 minutes before trying again.',
+  },
+})
+
+app.post(
+  '/api/contact',
+  (req, res, next) => {
+    res.set('Cache-Control', 'no-store')
+    next()
+  },
+  contactLimiter,
+  express.json({ limit: '20kb' }),
+)
+
+// Other JSON requests use the existing size limit.
 // Multipart uploads are handled separately by Multer.
 app.use(express.json({ limit: '100kb' }))
 
+function hasInvalidCharacters(value, allowLineBreaks = false) {
+  return Array.from(value).some((character) => {
+    const code = character.charCodeAt(0)
+
+    if (
+      allowLineBreaks &&
+      (code === 9 || code === 10 || code === 13)
+    ) {
+      return false
+    }
+
+    return code <= 31 || code === 127
+  })
+}
+
 // ==================================================
-// 3. CONNECT TO MONGODB AND START THE SERVER
+// 4. CONNECT TO MONGODB AND START THE SERVER
 // ==================================================
 
 async function startServer() {
@@ -103,7 +147,7 @@ async function startServer() {
     console.log('MongoDB Atlas connected successfully.')
 
     // ==============================================
-    // 4. PRIVATE ADMIN ROUTES
+    // 5. PRIVATE ADMIN ROUTES
     // ==============================================
 
     app.use(
@@ -114,7 +158,7 @@ async function startServer() {
     console.log('Admin authentication routes loaded.')
 
     // ==============================================
-    // 5. RECEIVE CONTACT MESSAGES
+    // 6. RECEIVE CONTACT MESSAGES
     // ==============================================
 
     app.post('/api/contact', async (req, res) => {
@@ -122,6 +166,7 @@ async function startServer() {
 
       if (!req.is('application/json')) {
         return res.status(415).json({
+          accepted: false,
           message: 'Please send the form as JSON.',
         })
       }
@@ -134,7 +179,28 @@ async function startServer() {
         Array.isArray(body)
       ) {
         return res.status(400).json({
+          accepted: false,
           message: 'Invalid form submission.',
+        })
+      }
+
+      // Honeypot: real visitors leave this field empty.
+      // The current form can omit it until updated.
+      if (
+        Object.prototype.hasOwnProperty.call(
+          body,
+          'website',
+        ) &&
+        (
+          typeof body.website !== 'string' ||
+          body.website.length > 200 ||
+          body.website.trim() !== ''
+        )
+      ) {
+        return res.status(400).json({
+          accepted: false,
+          message:
+            'Your submission could not be accepted. Please reload the page and try again.',
         })
       }
 
@@ -147,19 +213,30 @@ async function startServer() {
 
       const submission = {}
 
+      // Copy only approved string fields.
+      // Objects and database operators are rejected.
       for (const [field, maxLength] of Object.entries(limits)) {
         if (typeof body[field] !== 'string') {
           return res.status(400).json({
+            accepted: false,
             message: 'Please complete all fields.',
           })
         }
 
         const value = body[field].trim()
 
-        if (!value || value.length > maxLength) {
+        if (
+          !value ||
+          value.length > maxLength ||
+          hasInvalidCharacters(
+            value,
+            field === 'message',
+          )
+        ) {
           return res.status(400).json({
+            accepted: false,
             message:
-              'Please complete all fields within their length limits.',
+              'Please complete all fields with valid text within their length limits.',
           })
         }
 
@@ -168,6 +245,7 @@ async function startServer() {
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submission.email)) {
         return res.status(400).json({
+          accepted: false,
           message: 'Please enter a valid email address.',
         })
       }
@@ -179,6 +257,7 @@ async function startServer() {
           createdAt: new Date(),
         })
 
+        // Return success only after the message is saved.
         return res.status(201).json({
           accepted: true,
           contactEmail: contactReplyEmail,
@@ -188,6 +267,7 @@ async function startServer() {
         console.error('Could not save contact submission.')
 
         return res.status(503).json({
+          accepted: false,
           message:
             'Your message could not be saved. Please try again later.',
         })
@@ -195,7 +275,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 6. HEALTH CHECK
+    // 7. HEALTH CHECK
     // ==============================================
 
     app.get('/api/health', async (req, res) => {
@@ -218,7 +298,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 7. PUBLIC PROJECT ARTICLES
+    // 8. PUBLIC CONTENT AND MEDIA
     // ==============================================
 
     app.use(
@@ -226,72 +306,40 @@ async function startServer() {
       createPublicProjectsRouter({ database }),
     )
 
-    // ==============================================
-    // 8. UPLOADED IMAGES AND PDF DOWNLOADS
-    // ==============================================
-
     app.use(
       '/api/media',
       createProjectMediaRouter(),
     )
-
-    // ==============================================
-    // 9. PUBLIC RESUMES
-    // ==============================================
 
     app.use(
       '/api/resumes',
       createPublicResumesRouter({ database }),
     )
 
-    // ==============================================
-    // 10. PUBLIC SERVICES
-    // ==============================================
-
     app.use(
       '/api/services',
       createPublicServicesRouter({ database }),
     )
-
-    // ==============================================
-    // 11. PUBLIC TECHNICAL SKILLS
-    // ==============================================
 
     app.use(
       '/api/skills',
       createPublicSkillsRouter({ database }),
     )
 
-    // ==============================================
-    // 12. PUBLIC EDUCATION
-    // ==============================================
-
     app.use(
       '/api/education',
       createPublicEducationRouter({ database }),
     )
-
-    // ==============================================
-    // 13. PUBLIC ABOUT STORY
-    // ==============================================
 
     app.use(
       '/api/about',
       createPublicAboutRouter({ database }),
     )
 
-    // ==============================================
-    // 14. PUBLIC MENTORS
-    // ==============================================
-
     app.use(
       '/api/mentors',
       createPublicMentorsRouter({ database }),
     )
-
-    // ==============================================
-    // 15. PUBLIC WORK EXPERIENCE
-    // ==============================================
 
     app.use(
       '/api/experiences',
@@ -299,7 +347,7 @@ async function startServer() {
     )
 
     // ==============================================
-    // 16. UNKNOWN ROUTES
+    // 9. UNKNOWN ROUTES
     // Keep this after all registered API routes.
     // ==============================================
 
@@ -310,7 +358,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 17. HANDLE REQUEST ERRORS
+    // 10. HANDLE REQUEST ERRORS
     // ==============================================
 
     app.use((error, req, res, next) => {
@@ -338,7 +386,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 18. START THE LOCAL DEVELOPMENT SERVER
+    // 11. START THE LOCAL DEVELOPMENT SERVER
     // ==============================================
 
     const server = app.listen(port, '127.0.0.1', () => {
@@ -353,12 +401,19 @@ async function startServer() {
         error.code || error.name,
       )
 
-      await client.close()
       process.exitCode = 1
+
+      try {
+        await client.close()
+      } catch {
+        console.error(
+          'Could not close the database connection.',
+        )
+      }
     })
 
     // ==============================================
-    // 19. CLOSE CONNECTIONS WHEN STOPPING
+    // 12. CLOSE CONNECTIONS WHEN STOPPING
     // ==============================================
 
     let isShuttingDown = false
@@ -396,7 +451,13 @@ async function startServer() {
     )
 
     if (client) {
-      await client.close()
+      try {
+        await client.close()
+      } catch {
+        console.error(
+          'Could not close the database connection.',
+        )
+      }
     }
 
     process.exitCode = 1

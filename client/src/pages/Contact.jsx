@@ -3,7 +3,6 @@ import PageBanner from '../PageBanner.jsx'
 
 // ==================================================
 // 1. PUBLIC SOCIAL LINKS
-// The backend returns the email only after saving a message.
 // ==================================================
 
 const socialLinks = [
@@ -29,21 +28,37 @@ const socialLinks = [
   },
 ]
 
+const fieldLimits = {
+  name: 100,
+  email: 254,
+  subject: 150,
+  message: 3000,
+}
+
+// Keep the bot field outside the visible page layout.
+const honeypotStyle = {
+  position: 'absolute',
+  left: '-10000px',
+  top: 'auto',
+  width: '1px',
+  height: '1px',
+  overflow: 'hidden',
+  pointerEvents: 'none',
+}
+
 // ==================================================
 // 2. CONTACT PAGE
 // ==================================================
 
 function Contact() {
-  // State controls the button and submission feedback.
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [feedback, setFeedback] = useState(null)
   const [contactEmail, setContactEmail] = useState(null)
 
-  // Prevent simultaneous requests from repeated clicks.
   const submittingRef = useRef(false)
 
   // ==================================================
-  // 3. SEND THE FORM TO THE EXPRESS BACKEND
+  // 3. SEND THE FORM
   // ==================================================
 
   async function handleSubmit(event) {
@@ -51,11 +66,9 @@ function Contact() {
 
     if (submittingRef.current) return
 
-    // Keep the form reference available after awaiting fetch().
     const form = event.currentTarget
     const formData = new FormData(form)
 
-    // Remove spaces around each entry.
     const submission = {
       name: String(formData.get('name') ?? '').trim(),
       email: String(formData.get('email') ?? '').trim(),
@@ -63,22 +76,43 @@ function Contact() {
       message: String(formData.get('message') ?? '').trim(),
     }
 
-    // Reject entries containing only spaces.
-    if (Object.values(submission).some((value) => !value)) {
+    const invalidField = Object.entries(fieldLimits).some(
+      ([field, maximum]) =>
+        !submission[field] ||
+        submission[field].length > maximum,
+    )
+
+    if (invalidField) {
       setFeedback({
         type: 'error',
-        message: 'Please complete all fields.',
+        message:
+          'Please complete all fields within their length limits.',
       })
       return
     }
+
+    if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+        submission.email,
+      )
+    ) {
+      setFeedback({
+        type: 'error',
+        message: 'Please enter a valid email address.',
+      })
+      return
+    }
+
+    // The server checks this field independently.
+    submission.website = String(
+      formData.get('website') ?? '',
+    )
 
     submittingRef.current = true
     setIsSubmitting(true)
     setFeedback(null)
 
     try {
-      // Vite forwards /api requests to Express during development.
-      // Database credentials stay exclusively on the backend.
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {
@@ -87,21 +121,51 @@ function Contact() {
         body: JSON.stringify(submission),
       })
 
-      // Avoid crashing if the server returns a non-JSON response.
       const result = await response.json().catch(() => null)
 
-      if (response.status !== 201 || result?.accepted !== true) {
+      if (response.status === 429) {
+        const retryAfter = Number(
+          response.headers.get('Retry-After'),
+        )
+
+        const minutes =
+          Number.isFinite(retryAfter) &&
+          retryAfter > 0 &&
+          retryAfter <= 86400
+            ? Math.max(1, Math.ceil(retryAfter / 60))
+            : 15
+
         setFeedback({
           type: 'error',
           message:
-            result?.message ||
-            'Your message could not be saved. Please try again.',
+            `Too many contact attempts. Please wait about ${
+              minutes
+            } ${minutes === 1 ? 'minute' : 'minutes'} before trying again. Your message is still in the form.`,
         })
         return
       }
 
-      // Reveal only the address returned by the accepted submission.
-      if (typeof result.contactEmail === 'string') {
+      if (
+        response.status !== 201 ||
+        result?.accepted !== true
+      ) {
+        setFeedback({
+          type: 'error',
+          message:
+            typeof result?.message === 'string'
+              ? result.message
+              : 'Your message could not be saved. Please try again.',
+        })
+        return
+      }
+
+      if (
+        typeof result.contactEmail === 'string' &&
+        result.contactEmail.length <= 254 &&
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+          result.contactEmail,
+        )
+      ) {
         setContactEmail(result.contactEmail)
       }
 
@@ -110,14 +174,13 @@ function Contact() {
         message: 'Thank you! Your message has been received.',
       })
 
-      // Clear entries only after the backend confirms success.
+      // Clear the form only after confirmed success.
       form.reset()
     } catch {
-      // Keep the visitor's entries when delivery is uncertain.
       setFeedback({
         type: 'error',
         message:
-          'Unable to confirm delivery. Please check your connection before trying again.',
+          'Unable to confirm delivery. Please check your connection before trying again. Your message is still in the form.',
       })
     } finally {
       submittingRef.current = false
@@ -127,7 +190,6 @@ function Contact() {
 
   return (
     <div className="contact-page">
-      {/* 4. Shared page banner. */}
       <PageBanner
         title="Let’s start a conversation."
         image="/image/contact_banner.jpg"
@@ -139,7 +201,6 @@ function Contact() {
       >
         <div className="container">
           <div className="contact-grid">
-            {/* 5. Contact information and social profiles. */}
             <div className="contact-information">
               <span className="contact-eyebrow">
                 GET IN TOUCH
@@ -154,7 +215,6 @@ function Contact() {
                 or a question, I’d be happy to hear from you.
               </p>
 
-              {/* The email address is absent until the API accepts a message. */}
               <div aria-live="polite" aria-atomic="true">
                 {contactEmail ? (
                   <a
@@ -162,18 +222,24 @@ function Contact() {
                     href={`mailto:${contactEmail}`}
                   >
                     <span className="contact-email-icon">
-                      <i className="bi bi-envelope" aria-hidden="true"></i>
+                      <i
+                        className="bi bi-envelope"
+                        aria-hidden="true"
+                      ></i>
                     </span>
 
                     <span className="contact-email-details">
-                      <span className="contact-email-label">Email me</span>
+                      <span className="contact-email-label">
+                        Email me
+                      </span>
                       <span>{contactEmail}</span>
                     </span>
                   </a>
                 ) : (
                   <p className="contact-email-hint">
-                    Send a message using the form. My email address will
-                    appear here once your message is received.
+                    Send a message using the form. My email
+                    address will appear here once your
+                    message is received.
                   </p>
                 )}
               </div>
@@ -202,7 +268,6 @@ function Contact() {
               </ul>
             </div>
 
-            {/* 6. Message form with visible labels. */}
             <div className="contact-form-card">
               <h2 id="contact-form-title">
                 Write your message
@@ -212,8 +277,9 @@ function Contact() {
                 id="contact-form-note"
                 className="contact-form-note"
               >
-                All fields are required. Your details will be
-                used to review and respond to your message.
+                All visible fields are required. Your details
+                will be used to review and respond to your
+                message.
               </p>
 
               <form
@@ -223,6 +289,26 @@ function Contact() {
                 aria-describedby="contact-form-note"
                 aria-busy={isSubmitting}
               >
+                {/* Hidden from visitors and keyboard navigation. */}
+                <div
+                  style={honeypotStyle}
+                  aria-hidden="true"
+                >
+                  <label htmlFor="contact-website">
+                    Leave this field empty
+                  </label>
+
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    maxLength={200}
+                    readOnly={isSubmitting}
+                  />
+                </div>
+
                 <div className="contact-form-row">
                   <div className="contact-field">
                     <label htmlFor="contact-name">
@@ -287,7 +373,6 @@ function Contact() {
                   ></textarea>
                 </div>
 
-                {/* Disable submission while the request is running. */}
                 <button
                   className="contact-submit-button"
                   type="submit"
@@ -302,7 +387,6 @@ function Contact() {
                 </button>
               </form>
 
-              {/* 7. Announce feedback outside the busy form. */}
               <div
                 aria-live="polite"
                 aria-atomic="true"
