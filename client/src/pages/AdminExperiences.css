@@ -1,0 +1,586 @@
+/* Work experience management */
+.admin-shell .admin-experiences {
+  min-width: 0;
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid #e4ebef;
+  border-radius: 20px;
+  background: #f6f8fb;
+  color: #102d38;
+}
+
+.admin-shell .admin-experiences,
+.admin-shell .admin-experiences * {
+  box-sizing: border-box;
+}
+
+.admin-shell .admin-experiences-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-shell .admin-experiences-heading > div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.admin-shell .admin-experiences-heading h2 {
+  margin: 0 0 8px;
+  color: #102d38;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.admin-shell .admin-experiences-heading p {
+  max-width: 620px;
+  margin: 0;
+  color: #647782;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-experiences form {
+  min-width: 0;
+  margin: 0;
+}
+
+/* Buttons */
+.admin-shell .admin-experiences .admin-button,
+.admin-shell .admin-experiences-secondary,
+.admin-shell .admin-experiences-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+}
+
+.admin-shell .admin-experiences .admin-button {
+  min-height: 44px;
+  border-color: #102d38;
+  background: #102d38;
+  color: #fff;
+}
+
+.admin-shell .admin-experiences-secondary {
+  border-color: #d6e2e8;
+  background: #fff;
+  color: #102d38;
+}
+
+.admin-shell .admin-experiences-remove {
+  border-color: #f0cdd0;
+  background: #fff5f5;
+  color: #a42e39;
+}
+
+.admin-shell .admin-experiences .admin-button:hover:not(:disabled) {
+  background: #1c4352;
+}
+
+.admin-shell .admin-experiences-secondary:hover:not(:disabled) {
+  border-color: #65b9e8;
+  background: #eef8fd;
+}
+
+.admin-shell .admin-experiences-remove:hover:not(:disabled) {
+  background: #ffe9eb;
+}
+
+.admin-shell .admin-experiences button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Company list */
+.admin-shell .admin-experiences-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.admin-shell .admin-experiences-list-panel {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e0e8ed;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-shell .admin-experiences-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.admin-shell .admin-experiences-list-heading h3 {
+  margin: 0;
+  color: #102d38;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.admin-shell .admin-experiences-list-heading > span {
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #eef5f8;
+  color: #526b77;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-shell .admin-experiences-choices {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.admin-shell .admin-experience-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #e0e8ed;
+  border-radius: 10px;
+  background: #fff;
+  color: #102d38;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-shell .admin-experience-choice > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-experience-choice-number {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 7px;
+  background: #eef5f8;
+  color: #526b77;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.admin-shell .admin-experience-choice.is-active {
+  border-color: #102d38;
+  background: #102d38;
+  color: #fff;
+}
+
+.admin-shell .admin-experience-choice.is-active
+  .admin-experience-choice-number {
+  background: #294b59;
+  color: #fff;
+}
+
+.admin-shell .admin-experiences-list-panel
+  > .admin-experiences-secondary {
+  width: 100%;
+}
+
+/* Selected company editor */
+.admin-shell .admin-experience-editor {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e0e8ed;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-shell .admin-experience-editor-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.admin-shell .admin-experience-editor-heading h3 {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+  color: #102d38;
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-experience-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-shell .admin-experience-order-actions button {
+  min-height: 36px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+/* Form fields */
+.admin-shell .admin-experience-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-shell .admin-experience-field {
+  min-width: 0;
+}
+
+.admin-shell .admin-experience-field-wide {
+  grid-column: 1 / -1;
+}
+
+.admin-shell .admin-experience-field label,
+.admin-shell .admin-experience-logo-controls > label,
+.admin-shell .admin-experience-logo-path > label {
+  display: block;
+  margin: 0 0 8px;
+  color: #102d38;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.admin-shell .admin-experience-field input,
+.admin-shell .admin-experience-field textarea,
+.admin-shell .admin-experience-logo-path > input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid #d6e2e8;
+  border-radius: 9px;
+  background: #fff;
+  color: #102d38;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-experience-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.admin-shell .admin-experience-field input:disabled,
+.admin-shell .admin-experience-field textarea:disabled,
+.admin-shell .admin-experience-logo-path > input:disabled {
+  background: #f4f7f9;
+  color: #647782;
+}
+
+.admin-shell .admin-experience-character-count {
+  margin: 6px 0 0;
+  color: #647782;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+}
+
+/* Logo preview and upload */
+.admin-shell .admin-experience-logo {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid #e0e8ed;
+  border-radius: 12px;
+  background: #f6fafc;
+}
+
+.admin-shell .admin-experience-logo-preview {
+  display: grid;
+  flex: 0 0 120px;
+  width: 120px;
+  height: 80px;
+  padding: 8px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #e0e8ed;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-shell .admin-experience-logo-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: center;
+}
+
+.admin-shell .admin-experience-logo-preview > i {
+  color: #6c8794;
+  font-size: 30px;
+}
+
+.admin-shell .admin-experience-logo-controls {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-shell .admin-experience-logo-controls input[type='file'] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: #526b77;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-shell
+  .admin-experience-logo-controls
+  input[type='file']::file-selector-button {
+  margin-right: 10px;
+  padding: 8px 10px;
+  border: 1px solid #d6e2e8;
+  border-radius: 7px;
+  background: #fff;
+  color: #102d38;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.admin-shell .admin-experience-logo-controls p {
+  margin: 8px 0;
+  color: #647782;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-experience-logo-controls
+  > .admin-experiences-secondary {
+  min-height: 34px;
+  margin-top: 4px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+/* Existing logo path */
+.admin-shell .admin-experience-logo-path {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid #e0e8ed;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-shell .admin-experience-logo-path summary {
+  color: #526b77;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.admin-shell .admin-experience-logo-path[open] summary {
+  margin-bottom: 16px;
+}
+
+.admin-shell .admin-experience-logo-path > p {
+  margin: 8px 0 0;
+  color: #647782;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Empty state and messages */
+.admin-shell .admin-experiences-empty {
+  display: grid;
+  align-content: center;
+  min-height: 220px;
+  padding: 24px;
+  border: 1px dashed #cfdee6;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.admin-shell .admin-experiences-empty h3 {
+  margin: 0 0 8px;
+  color: #102d38;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.admin-shell .admin-experiences-empty p {
+  margin: 0;
+  color: #647782;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-experiences-feedback {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-experiences-feedback.is-error {
+  border-color: #f0cdd0;
+  background: #fff5f5;
+  color: #a42e39;
+}
+
+.admin-shell .admin-experiences-feedback.is-success {
+  border-color: #cce8db;
+  background: #f0faf5;
+  color: #246748;
+}
+
+.admin-shell .admin-experiences .admin-error {
+  color: #a42e39;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .admin-experience-logo-controls
+  .admin-experiences-success {
+  color: #246748;
+}
+
+.admin-shell .admin-experience-logo-controls .admin-error {
+  color: #a42e39;
+}
+
+/* Save controls */
+.admin-shell .admin-experiences-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e0e8ed;
+}
+
+.admin-shell .admin-experiences-save-row p {
+  flex: 1 1 280px;
+  max-width: 580px;
+  margin: 0;
+  color: #647782;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-shell .admin-experiences button:focus-visible,
+.admin-shell .admin-experiences input:focus-visible,
+.admin-shell .admin-experiences textarea:focus-visible,
+.admin-shell .admin-experiences summary:focus-visible {
+  outline: 3px solid #65b9e8;
+  outline-offset: 3px;
+}
+
+/* Tablet */
+@media (max-width: 1050px) {
+  .admin-shell .admin-experiences-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-shell .admin-experiences-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-shell .admin-experiences-list-panel
+    > .admin-experiences-secondary {
+    width: auto;
+  }
+}
+
+/* Phone */
+@media (max-width: 600px) {
+  .admin-shell .admin-experiences {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .admin-shell .admin-experiences-heading h2 {
+    font-size: 20px;
+  }
+
+  .admin-shell .admin-experiences-heading > .admin-button {
+    width: 100%;
+  }
+
+  .admin-shell .admin-experiences-choices,
+  .admin-shell .admin-experience-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-shell .admin-experience-editor {
+    padding: 16px;
+  }
+
+  .admin-shell .admin-experience-logo {
+    flex-direction: column;
+    padding: 14px;
+  }
+
+  .admin-shell .admin-experience-logo-preview {
+    flex-basis: auto;
+  }
+
+  .admin-shell .admin-experience-logo-controls {
+    width: 100%;
+  }
+
+  .admin-shell .admin-experiences-save-row > .admin-button {
+    width: 100%;
+  }
+}

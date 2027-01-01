@@ -37,6 +37,10 @@ const {
   createPublicMentorsRouter,
 } = require('./mentors.js')
 
+const {
+  createPublicExperiencesRouter,
+} = require('./experiences.js')
+
 require('dotenv').config({
   path: path.join(__dirname, '.env'),
 })
@@ -286,7 +290,16 @@ async function startServer() {
     )
 
     // ==============================================
-    // 15. UNKNOWN ROUTES
+    // 15. PUBLIC WORK EXPERIENCE
+    // ==============================================
+
+    app.use(
+      '/api/experiences',
+      createPublicExperiencesRouter({ database }),
+    )
+
+    // ==============================================
+    // 16. UNKNOWN ROUTES
     // Keep this after all registered API routes.
     // ==============================================
 
@@ -297,7 +310,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 16. HANDLE REQUEST ERRORS
+    // 17. HANDLE REQUEST ERRORS
     // ==============================================
 
     app.use((error, req, res, next) => {
@@ -325,7 +338,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 17. START THE LOCAL DEVELOPMENT SERVER
+    // 18. START THE LOCAL DEVELOPMENT SERVER
     // ==============================================
 
     const server = app.listen(port, '127.0.0.1', () => {
@@ -345,7 +358,7 @@ async function startServer() {
     })
 
     // ==============================================
-    // 18. CLOSE CONNECTIONS WHEN STOPPING
+    // 19. CLOSE CONNECTIONS WHEN STOPPING
     // ==============================================
 
     let isShuttingDown = false

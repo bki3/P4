@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 
 import HomeContact from '../HomeContact.jsx'
-import aboutData from '../data/aboutData.js'
 import './About.css'
 
 // ==================================================
@@ -118,6 +117,49 @@ function validMentors(mentors) {
       ) &&
       validImage(mentor.image) &&
       validProfile(mentor.profileUrl)
+    )
+  })
+}
+
+function validExperiences(experiences) {
+  if (
+    !Array.isArray(experiences) ||
+    experiences.length > 30
+  ) {
+    return false
+  }
+
+  const ids = new Set()
+
+  return experiences.every((experience) => {
+    if (
+      !experience ||
+      typeof experience.id !== 'string' ||
+      !/^[a-z0-9][a-z0-9-]{0,63}$/.test(experience.id) ||
+      ids.has(experience.id)
+    ) {
+      return false
+    }
+
+    ids.add(experience.id)
+
+    const requiredFields = [
+      ['company', 150],
+      ['role', 120],
+    ]
+
+    return (
+      requiredFields.every(
+        ([field, limit]) =>
+          typeof experience[field] === 'string' &&
+          experience[field].trim().length > 0 &&
+          experience[field].length <= limit,
+      ) &&
+      typeof experience.dateLabel === 'string' &&
+      experience.dateLabel.length <= 100 &&
+      typeof experience.description === 'string' &&
+      experience.description.length <= 1000 &&
+      validImage(experience.image)
     )
   })
 }
@@ -247,12 +289,54 @@ function MentorCard({ mentor }) {
 }
 
 // ==================================================
-// 4. PUBLIC ABOUT PAGE
+// 4. WORK EXPERIENCE CARD
+// ==================================================
+
+function ExperienceCard({ experience }) {
+  const [failedImage, setFailedImage] = useState(null)
+
+  const showImage =
+    experience.image &&
+    failedImage !== experience.image
+
+  return (
+    <article className="about-work-card">
+      <div className="about-work-logo">
+        {showImage ? (
+          <img
+            src={experience.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onError={() =>
+              setFailedImage(experience.image)
+            }
+          />
+        ) : (
+          <i
+            className="bi bi-building"
+            aria-hidden="true"
+          ></i>
+        )}
+      </div>
+
+      <div>
+        <h3>{experience.company}</h3>
+        <p>{experience.role}</p>
+
+        {experience.dateLabel && (
+          <p>{experience.dateLabel}</p>
+        )}
+      </div>
+    </article>
+  )
+}
+
+// ==================================================
+// 5. PUBLIC ABOUT PAGE
 // ==================================================
 
 function About() {
-  const { experiences } = aboutData
-
   const story = usePublicContent(
     '/api/about',
     'story',
@@ -263,6 +347,12 @@ function About() {
     '/api/mentors',
     'mentors',
     validMentors,
+  )
+
+  const experiences = usePublicContent(
+    '/api/experiences',
+    'experiences',
+    validExperiences,
   )
 
   return (
@@ -377,37 +467,45 @@ function About() {
             Where I’ve Worked
           </h2>
 
-          <ul className="about-work-list">
-            {experiences.map((experience) => (
-              <li key={experience.id}>
-                <article className="about-work-card">
-                  <div className="about-work-logo">
-                    {experience.image ? (
-                      <img
-                        src={experience.image}
-                        alt=""
-                        loading="lazy"
-                      />
-                    ) : (
-                      <i
-                        className="bi bi-building"
-                        aria-hidden="true"
-                      ></i>
-                    )}
-                  </div>
+          {experiences.status === 'loading' && (
+            <p role="status">Loading work experience…</p>
+          )}
 
-                  <div>
-                    <h3>{experience.company}</h3>
-                    <p>{experience.role}</p>
+          {experiences.status === 'error' && (
+            <div role="alert">
+              <p>
+                Work experience could not be loaded.
+                Please try again.
+              </p>
 
-                    {experience.dateLabel && (
-                      <p>{experience.dateLabel}</p>
-                    )}
-                  </div>
-                </article>
-              </li>
-            ))}
-          </ul>
+              <button
+                className="btn project-article-button"
+                type="button"
+                onClick={experiences.retry}
+              >
+                Try again
+              </button>
+            </div>
+          )}
+
+          {experiences.status === 'ready' && (
+            experiences.data.length > 0 ? (
+              <ul className="about-work-list">
+                {experiences.data.map((experience) => (
+                  <li key={experience.id}>
+                    <ExperienceCard
+                      experience={experience}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>
+                Work experience information will be
+                added soon.
+              </p>
+            )
+          )}
         </section>
       </div>
 

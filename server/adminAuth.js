@@ -42,6 +42,10 @@ const {
   createAdminMentorsRouter,
 } = require('./mentors.js')
 
+const {
+  createAdminExperiencesRouter,
+} = require('./experiences.js')
+
 // Sessions expire after 30 minutes of inactivity,
 // with an absolute maximum duration of eight hours.
 const cookieName = 'bi.admin.sid'
@@ -648,8 +652,17 @@ async function createAdminRouter({ client, database, store }) {
   )
 
   // ==============================================
-  // 23. DASHBOARD STATISTICS
+  // 23. WORK EXPERIENCE MANAGEMENT
   // Protected by the admin login guard above.
+  // ==============================================
+
+  router.use(
+    '/experiences',
+    createAdminExperiencesRouter({ database }),
+  )
+
+  // ==============================================
+  // 24. DASHBOARD STATISTICS
   // ==============================================
 
   router.use(
@@ -658,7 +671,7 @@ async function createAdminRouter({ client, database, store }) {
   )
 
   // ==============================================
-  // 24. UNKNOWN ADMIN ROUTES
+  // 25. UNKNOWN ADMIN ROUTES
   // ==============================================
 
   router.use((req, res) => {
@@ -668,7 +681,7 @@ async function createAdminRouter({ client, database, store }) {
   })
 
   // ==============================================
-  // 25. HANDLE ERRORS
+  // 26. HANDLE ERRORS
   // ==============================================
 
   router.use((error, req, res, next) => {
